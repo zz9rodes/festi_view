@@ -1,110 +1,176 @@
 <template>
-  <div class="min-h-screen">
-    <FestiveHeader />
+  <div class="flex min-h-screen flex-col">
+    <AppHeader />
 
-    <main class="max-w-4xl mx-auto px-4 py-16">
-      <div class="text-center mb-12">
-        <!-- <div class="text-6xl mb-4">🎄 🎁 ❄️</div> -->
-        <h1 class="text-4xl font-bold text-foreground mb-4">
-          Bienvenue sur
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-2xl px-lg pt-2xl pb-28 md:pb-2xl">
+      <!-- Hero -->
+      <section class="grid grid-cols-1 items-center gap-xl lg:grid-cols-12">
+        <div class="flex flex-col gap-lg lg:col-span-7">
           <span
-            class="gooey backdrop-blur-xl bg-white/10 border border-white/30 py-1 px-3 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.25)]"
+            class="inline-flex items-center gap-sm self-start rounded-full border border-surface-border bg-surface px-md py-xs font-body text-label-sm text-accent"
           >
-            <span class="badge">Quiwiz</span>
+            <span class="material-symbols-outlined filled text-base">bolt</span>
+            Quiz entre amis &amp; messages anonymes
           </span>
 
-          <svg width="0" height="0">
-            <filter id="goo">
-              <feGaussianBlur
-                in="SourceGraphic"
-                stdDeviation="4"
-                result="blur"
+          <h1
+            class="text-balance font-display text-display-lg-mobile text-on-ground md:text-display-lg"
+          >
+            Bienvenue sur <span class="text-accent">Quiwiz</span>
+          </h1>
+
+          <p class="max-w-xl text-pretty font-body text-body-lg text-ink-muted">
+            Crée des quiz amusants pour tes amis et ta famille, partage un lien unique sur
+            WhatsApp et découvre qui te connaît vraiment — tout en recevant des messages
+            anonymes.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-md pt-sm">
+            <router-link
+              :to="authStore.isAuthenticated ? '/dashboard' : '/signup'"
+              class="btn btn-primary btn-lg"
+            >
+              <span class="material-symbols-outlined text-xl">rocket_launch</span>
+              {{ authStore.isAuthenticated ? "Accéder à mes quiz" : "Commencer gratuitement" }}
+            </router-link>
+            <router-link to="/explore" class="btn btn-secondary btn-lg">
+              <span class="material-symbols-outlined text-xl">explore</span>
+              Explorer les quiz
+            </router-link>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-lg gap-y-sm font-body text-label-sm text-ink-muted">
+            <span class="flex items-center gap-xs">
+              <span class="material-symbols-outlined filled text-base text-mint">check_circle</span>
+              Gratuit et sans installation
+            </span>
+            <span class="flex items-center gap-xs">
+              <span class="material-symbols-outlined filled text-base text-mint">check_circle</span>
+              Prêt en 2 minutes
+            </span>
+            <span class="flex items-center gap-xs">
+              <span class="material-symbols-outlined filled text-base text-mint">check_circle</span>
+              Partage sur WhatsApp
+            </span>
+          </div>
+        </div>
+
+        <!-- Live preview card -->
+        <div class="lg:col-span-5">
+          <div class="card flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="pill border border-mint/30 bg-mint/15 text-mint">
+                <span class="material-symbols-outlined filled text-base">sensors</span>
+                Exemple en direct
+              </span>
+              <span class="font-body text-label-sm tabular-nums text-ink-muted">
+                5 participants
+              </span>
+            </div>
+
+            <div class="overflow-hidden rounded-lg border-2 border-surface-border bg-ground">
+              <img
+                src="/images/mascots/quiwiz_mascot_kiwi.jpg"
+                alt="Mascotte Quiwiz"
+                class="h-44 w-full object-cover object-center"
               />
-              <feColorMatrix
-                in="blur"
-                mode="matrix"
-                values="
-      1 0 0 0 0
-      0 1 0 0 0
-      0 0 1 0 0
-      0 0 0 20 -10"
-                result="goo"
-              />
-              <feBlend in="SourceGraphic" in2="goo" />
-            </filter>
-          </svg>
-        </h1>
-        <p class="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Créez des quiz amusants pour vos amis et votre famille, partagez-les
-          et découvrez qui  vous connaît le mieux !
-        </p>
-      </div>
+            </div>
 
-      <div class="grid md:grid-cols-3 gap-6 mb-12">
-        <div class="card text-center">
-          <div class="text-4xl mb-4">✨</div>
-          <h3 class="text-lg font-semibold text-foreground mb-2">Créez</h3>
-          <p class="text-muted-foreground">
-            Concevez vos propres quiz avec des questions personnalisées
-          </p>
+            <h2 class="font-headline text-headline-md text-on-surface">Le quiz des amis</h2>
+
+            <div class="flex flex-col gap-sm">
+              <div
+                class="flex items-center justify-between rounded-lg border border-accent bg-surface-raised px-md py-sm"
+              >
+                <div class="flex items-center gap-sm">
+                  <span
+                    class="flex h-7 w-7 items-center justify-center rounded bg-accent font-display text-label-lg tabular-nums text-on-accent"
+                    >1</span
+                  >
+                  <span class="font-title text-title-md text-on-surface-raised">Ty</span>
+                </div>
+                <span class="font-display text-title-md tabular-nums text-accent">22 / 28</span>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-lg border border-surface-border bg-ground px-md py-sm"
+              >
+                <div class="flex items-center gap-sm">
+                  <span
+                    class="flex h-7 w-7 items-center justify-center rounded bg-ink-muted font-display text-label-lg tabular-nums text-ground"
+                    >2</span
+                  >
+                  <span class="font-body text-body-lg text-on-ground">MHD</span>
+                </div>
+                <span class="font-display text-title-md tabular-nums text-on-ground">20 / 28</span>
+              </div>
+            </div>
+
+            <div
+              class="flex items-center justify-between gap-md rounded-lg border border-surface-border bg-ground p-md"
+            >
+              <div class="flex min-w-0 items-center gap-sm">
+                <span class="material-symbols-outlined filled shrink-0 text-xl text-accent">lock</span>
+                <span class="truncate font-body text-body-md text-ink-muted"
+                  >« Dis-moi ce que tu penses en secret ! »</span
+                >
+              </div>
+              <span
+                class="shrink-0 rounded-full border border-surface-border bg-surface-raised px-sm py-xs font-body text-label-sm text-primary-soft"
+                >Anonyme</span
+              >
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="card text-center">
-          <div class="text-4xl mb-4">🔗</div>
-          <h3 class="text-lg font-semibold text-foreground mb-2">Partagez</h3>
-          <p class="text-muted-foreground">
-            Envoyez un lien unique à vos proches pour qu'ils participent
+      <!-- How it works -->
+      <section class="grid grid-cols-1 items-stretch gap-lg md:grid-cols-3">
+        <article class="card flex flex-col gap-sm">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-surface-raised text-sky"
+          >
+            <span class="material-symbols-outlined text-2xl">auto_awesome</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Créez vos quiz</h3>
+          <p class="font-body text-body-md text-ink-muted">
+            Concevez des questions personnalisées sur vos passions ou votre groupe d'amis en
+            deux minutes.
           </p>
-        </div>
+        </article>
 
-        <div class="card text-center">
-          <div class="text-4xl mb-4">🏆</div>
-          <h3 class="text-lg font-semibold text-foreground mb-2">Découvrez</h3>
-          <p class="text-muted-foreground">
-            Consultez les résultats et trouvez le champion du quiz !
+        <article class="card flex flex-col gap-sm">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-surface-raised text-mint"
+          >
+            <span class="material-symbols-outlined text-2xl">share</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Partagez le lien</h3>
+          <p class="font-body text-body-md text-ink-muted">
+            Envoyez votre quiz ou votre lien de messages secrets directement sur WhatsApp ou en
+            story.
           </p>
-        </div>
-      </div>
+        </article>
 
-      <div class="text-center">
-        <router-link
-          to="/dashboard"
-          class="btn btn-primary text-lg px-8 py-3"
-          v-if="authStore.isAuthenticated"
-        >
-          Accéder à mes quiz
-        </router-link>
-        <router-link
-          to="/signup"
-          class="btn btn-primary text-lg px-8 py-3"
-          v-else
-        >
-          Commencer gratuitement
-        </router-link>
-      </div>
+        <article class="card flex flex-col gap-sm">
+          <div
+            class="flex h-11 w-11 items-center justify-center rounded-lg border border-surface-border bg-surface-raised text-accent"
+          >
+            <span class="material-symbols-outlined filled text-2xl">emoji_events</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-on-surface">Suivez le podium</h3>
+          <p class="font-body text-body-md text-ink-muted">
+            Consultez le classement en temps réel et découvrez qui décroche la première place.
+          </p>
+        </article>
+      </section>
     </main>
   </div>
 </template>
 
 <script setup>
-import FestiveHeader from "@/components/FestiveHeader.vue";
+import AppHeader from "@/components/layout/AppHeader.vue";
 import { useAuthStore } from "@/stores/auth";
 
 const authStore = useAuthStore();
 </script>
-
-<style scoped>
-.gooey {
-  position: relative;
-  display: inline-block;
-  /* filter: url(#goo); */
-}
-
-.badge {
-  padding: 6px 12px;
-  border-radius: 9999px;
-  /* color: black; */
-  font-weight: 600;
-  position: relative;
-}
-</style>

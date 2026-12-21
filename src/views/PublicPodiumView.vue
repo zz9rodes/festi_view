@@ -1,88 +1,131 @@
 <template>
-  <div class="min-h-screen">
-    <FestiveHeader />
+  <div class="flex min-h-screen flex-col">
+    <AppHeader />
 
-    <main class="max-w-3xl mx-auto px-4 py-16">
+    <main class="mx-auto w-full max-w-4xl flex-1 px-lg py-xl pb-28 md:pb-8">
       <!-- Loading -->
-      <div v-if="loading" class="text-center py-12">
-        <Loader2 class="w-8 h-8 animate-spin mx-auto text-primary" />
-        <p class="text-muted-foreground mt-2">Chargement du classement...</p>
+      <div v-if="loading" class="flex flex-col items-center justify-center gap-sm py-2xl text-center">
+        <Loader2 class="h-8 w-8 animate-spin text-accent" />
+        <p class="font-body text-body-md text-ink-muted">Chargement du classement...</p>
       </div>
 
       <!-- Error -->
-      <div v-else-if="error" class="card text-center">
-        <div class="text-4xl mb-4">😕</div>
-        <p class="text-destructive">{{ error }}</p>
-        <router-link to="/explore" class="btn btn-primary mt-4 inline-block">Retour</router-link>
+      <div v-else-if="error" class="mx-auto max-w-lg">
+        <EmptyState icon="cloud_off" title="Oups !" :text="error" tone="primary">
+          <router-link to="/explore" class="btn btn-primary">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+            Retour aux quiz
+          </router-link>
+        </EmptyState>
       </div>
 
       <template v-else-if="stats">
-        <!-- Quiz title -->
-        <div class="text-center mb-8">
-          <h1 class="text-3xl font-bold text-foreground mb-2">{{ stats.quiz.title }}</h1>
-          <p class="text-muted-foreground">Classement public</p>
+        <!-- Header -->
+        <div class="mb-xl flex flex-col items-center gap-md text-center">
+          <router-link
+            to="/explore"
+            class="flex items-center gap-xs self-start font-body text-body-md text-ink-muted transition-colors duration-hover-fade hover:text-on-ground"
+          >
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+            Tous les quiz
+          </router-link>
+
+          <span class="pill pill-accent">
+            <span class="material-symbols-outlined filled text-base">emoji_events</span>
+            Classement public
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-on-ground md:text-display-lg">
+            {{ stats.quiz.title }}
+          </h1>
+          <p class="font-body text-body-lg text-ink-muted">
+            Découvre qui domine ce quiz et tente de prendre la première place.
+          </p>
         </div>
 
-        <!-- Stats cards -->
-        <div class="grid grid-cols-3 gap-4 mb-8">
-          <div class="card text-center">
-            <Users class="w-6 h-6 mx-auto mb-2 text-primary" />
-            <p class="text-2xl font-bold text-foreground">{{ stats.participantCount }}</p>
-            <p class="text-xs text-muted-foreground">Participants</p>
-          </div>
-          <div class="card text-center">
-            <HelpCircle class="w-6 h-6 mx-auto mb-2 text-primary" />
-            <p class="text-2xl font-bold text-foreground">{{ stats.questionCount }}</p>
-            <p class="text-xs text-muted-foreground">Questions</p>
-          </div>
-          <div class="card text-center">
-            <BarChart3 class="w-6 h-6 mx-auto mb-2 text-primary" />
-            <p class="text-2xl font-bold text-foreground">{{ stats.averagePercentage }}%</p>
-            <p class="text-xs text-muted-foreground">Moyenne</p>
-          </div>
+        <!-- Stats -->
+        <div class="mb-xl grid grid-cols-1 gap-md sm:grid-cols-3">
+          <StatCard icon="groups" label="Participants" :value="stats.participantCount" tone="sky" />
+          <StatCard icon="quiz" label="Questions" :value="stats.questionCount" tone="accent" />
+          <StatCard
+            icon="monitoring"
+            label="Moyenne"
+            :value="`${stats.averagePercentage}%`"
+            tone="mint"
+          />
         </div>
 
         <!-- Top 5 -->
-        <div class="card">
-          <h2 class="text-xl font-semibold text-foreground mb-4">Top 5</h2>
-
-          <div v-if="stats.top5.length === 0" class="text-center py-6">
-            <p class="text-muted-foreground">Aucune participation pour le moment.</p>
+        <div class="card flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="flex items-center gap-sm font-display text-headline-md text-on-surface">
+              <span class="material-symbols-outlined filled text-2xl text-accent">emoji_events</span>
+              Top 5
+            </h2>
+            <span class="pill pill-neutral tabular-nums">
+              {{ stats.top5?.length || 0 }} classé{{ (stats.top5?.length || 0) > 1 ? "s" : "" }}
+            </span>
           </div>
 
-          <div v-else class="space-y-3">
+          <EmptyState
+            v-if="!stats.top5 || stats.top5.length === 0"
+            icon="groups"
+            title="Aucune participation"
+            text="Personne n'a encore tenté ce quiz. Sois le premier à inscrire ton nom au classement !"
+            tone="sky"
+          >
+            <router-link :to="`/quiz/${quizId}`" class="btn btn-primary">
+              <span class="material-symbols-outlined filled text-lg">play_arrow</span>
+              Jouer maintenant
+            </router-link>
+          </EmptyState>
+
+          <div v-else class="flex flex-col gap-sm">
             <div
               v-for="(entry, index) in stats.top5"
               :key="index"
-              class="flex items-center gap-4 p-3 rounded-lg"
-              :class="{
-                'bg-yellow-500/10': index === 0,
-                'bg-gray-400/10': index === 1,
-                'bg-orange-400/10': index === 2,
-              }"
+              class="flex items-center gap-md rounded-lg border-2 p-md"
+              :class="rowClass(index)"
             >
-              <span class="text-2xl w-10 text-center flex-shrink-0">
-                {{ index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}` }}
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-title-md tabular-nums"
+                :class="rankTileClass(index)"
+              >
+                {{ index + 1 }}
               </span>
-              <div class="flex-1 min-w-0">
-                <p class="font-medium text-foreground truncate">{{ entry.participant_name }}</p>
-                <p class="text-xs text-muted-foreground">
-                  {{ formatDate(entry.completed_at) }}
+
+              <div class="flex min-w-0 flex-1 flex-col">
+                <p class="truncate font-title text-title-md text-on-surface">
+                  {{ entry.participant_name }}
+                </p>
+                <p class="font-body text-label-sm text-ink-muted">
+                  {{ formatShortDate(entry.completed_at) }}
                 </p>
               </div>
-              <div class="text-right flex-shrink-0">
-                <p class="font-bold text-foreground">{{ entry.score }}/{{ entry.total_questions }}</p>
-                <p class="text-xs text-muted-foreground">{{ entry.percentage }}%</p>
+
+              <div class="flex shrink-0 flex-col items-end">
+                <p
+                  class="font-display text-title-md tabular-nums"
+                  :class="index === 0 ? 'text-accent' : 'text-on-ground'"
+                >
+                  {{ entry.score }} / {{ entry.total_questions }}
+                </p>
+                <p class="font-body text-label-sm tabular-nums text-ink-muted">
+                  {{ entry.percentage }}%
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Back button -->
-        <div class="text-center mt-8">
-          <router-link to="/explore" class="btn btn-ghost flex justify-center items-center">
-            <ArrowLeft class="w-4 h-4 mr-2" />
-            <span>  Retour aux quiz</span>
+        <!-- CTA -->
+        <div class="mt-xl flex flex-col items-center justify-center gap-sm sm:flex-row">
+          <router-link :to="`/quiz/${quizId}`" class="btn btn-primary">
+            <span class="material-symbols-outlined filled text-lg">play_arrow</span>
+            Jouer à ce quiz
+          </router-link>
+          <router-link to="/explore" class="btn btn-secondary">
+            <span class="material-symbols-outlined text-lg">explore</span>
+            Explorer d'autres quiz
           </router-link>
         </div>
       </template>
@@ -91,38 +134,46 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { Loader2, Users, HelpCircle, BarChart3, ArrowLeft } from 'lucide-vue-next'
-import FestiveHeader from '@/components/FestiveHeader.vue'
-import { quizApi } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { Loader2 } from "lucide-vue-next";
+import AppHeader from "@/components/layout/AppHeader.vue";
+import StatCard from "@/components/ui/StatCard.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
+import { quizApi } from "@/services/api";
+import { formatShortDate } from "@/utils/format";
 
-const route = useRoute()
+const route = useRoute();
+const quizId = route.params.id;
 
-const stats = ref(null)
-const loading = ref(true)
-const error = ref(null)
+const stats = ref(null);
+const loading = ref(true);
+const error = ref(null);
 
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+function rowClass(index) {
+  if (index === 0) return "border-accent/60 bg-accent/10";
+  if (index <= 2) return "border-surface-border bg-surface-raised";
+  return "border-surface-border bg-ground";
+}
+
+function rankTileClass(index) {
+  if (index === 0) return "bg-accent text-on-accent border-b-2 border-accent-lip";
+  if (index === 1) return "bg-[#C9CDEB] text-ground border-b-2 border-[#8E93C4]";
+  if (index === 2) return "bg-primary-soft text-ground border-b-2 border-primary";
+  return "border border-surface-border bg-surface-raised text-ink-muted";
 }
 
 async function loadStats() {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
-    stats.value = await quizApi.getPublicStats(route.params.id)
+    stats.value = await quizApi.getPublicStats(quizId);
   } catch (e) {
-    error.value = e.message
+    error.value = e.message;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
-onMounted(loadStats)
+onMounted(loadStats);
 </script>

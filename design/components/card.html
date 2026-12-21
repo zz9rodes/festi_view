@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — Quiwiz Arcade Party</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-ground text-on-ground font-body p-xl max-w-5xl mx-auto">
+
+  <header class="mb-xl">
+    <h1 class="font-headline text-headline-lg text-on-ground mb-sm">Card</h1>
+    <p class="text-body-md text-ink-muted">
+      Conteneurs modulaires à bordure indigo de 2px pour regrouper quiz, statistiques et messages secrets.
+    </p>
+  </header>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">elevated</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Carte d'affichage pour les métriques, messages reçus et blocs d'information sans barre d'actions en pied.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="rounded-xl bg-surface border-2 border-surface-border p-lg flex flex-col gap-md max-w-sm"
+      >
+        <header class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Otaku Max quiz</h3>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">28 questions · 5 participants</p>
+        </header>
+        <div>
+          <p class="text-body-md text-on-surface" data-design-text-token="body-md">Score moyen de 62,86 % sur les dernières parties.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">action</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Carte de quiz ou de défi intégrant une rangée d'actions explicites en pied de carte.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="rounded-xl bg-surface border-2 border-surface-border p-lg flex flex-col justify-between gap-lg max-w-sm"
+      >
+        <header class="flex flex-col gap-xs">
+          <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Football Quiz</h3>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">18 questions · 7 participants</p>
+        </header>
+        <footer class="flex items-center gap-sm">
+          <button type="button" class="flex-1 py-sm px-md rounded bg-primary text-on-primary font-label text-label-lg border-b-4 border-primary-lip">
+            <span data-design-text-token="label-lg">Partager</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">interactive</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Carte cliquable servant de lien complet vers un quiz ou un classement.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: card-interactive -->
+      <a
+        href="#"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="rounded-xl bg-surface border-2 border-surface-border hover:border-accent p-lg flex flex-col gap-xs transition-colors duration-hover-fade max-w-sm"
+      >
+        <header class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Naruto quiz</h3>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">17 questions · 8 participants</p>
+        </header>
+        <div>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">Appuyez pour ouvrir les statistiques détaillées.</p>
+        </div>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="rounded-xl bg-surface-raised border-2 border-surface-border hover:border-mint p-lg flex flex-col gap-xs transition-colors duration-hover-fade max-w-sm cursor-pointer"
+      >
+        <header class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-surface-raised" data-design-text-token="title-md">Défi rapide</h3>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">9 questions</p>
+        </header>
+        <div>
+          <p class="text-body-md text-ink-muted" data-design-text-token="body-md">Cliquez pour lancer la partie.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

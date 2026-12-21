@@ -23,7 +23,7 @@ async function apiCall(endpoint, options = {}) {
     if (!response.ok || data.error === true) {
       const errorMessage = data.message || "Request Failed"
       toast.error(errorMessage, {
-        theme: "light",
+        theme: "dark",
         position: "top-right",
       })
       throw new Error(errorMessage)
@@ -34,7 +34,7 @@ async function apiCall(endpoint, options = {}) {
     // Si ce n'est pas une erreur que nous avons déjà levée (avec le toast déjà affiché)
     if (error.message === "Failed to fetch") {
       toast.error("Erreur de connexion serveur", {
-        theme: "light",
+        theme: "dark",
         position: "top-right",
       })
     }

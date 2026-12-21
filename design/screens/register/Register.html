@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiwiz — Inscription</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a0ef9bd2ae9f8bc8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ground': '#12132A',
+        'on-ground': '#FFFFFF',
+        'surface': '#1B1D3D',
+        'on-surface': '#FFFFFF',
+        'surface-raised': '#242752',
+        'on-surface-raised': '#FFFFFF',
+        'surface-border': '#32366E',
+        'primary': '#C81E3A',
+        'on-primary': '#FFFFFF',
+        'primary-lip': '#8F1126',
+        'primary-soft': '#FF8DA1',
+        'accent': '#FFB800',
+        'on-accent': '#12132A',
+        'accent-lip': '#C78A00',
+        'mint': '#1FD18A',
+        'on-mint': '#12132A',
+        'mint-lip': '#149B65',
+        'sky': '#38BDF8',
+        'on-sky': '#12132A',
+        'ink-muted': '#B2B6DC',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Fredoka"', 'sans-serif'],
+        'headline': ['"Fredoka"', 'sans-serif'],
+        'title': ['"Fredoka"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Fredoka"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'press': '100ms',
+        'hover-fade': '150ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'hover-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'hover-fade': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-ground text-on-ground font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Minimal Auth Header -->
+    <header class="bg-ground border-b border-surface-border">
+      <div class="max-w-6xl mx-auto px-lg h-20 flex items-center justify-between gap-lg">
+        <a href="#" class="flex items-center gap-md">
+          <div class="w-11 h-11 rounded-lg bg-primary border-b-4 border-primary-lip flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+          </div>
+          <span class="font-display text-headline-md text-on-ground" data-design-text-token="headline-md">Quiwiz</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-xs text-ink-muted hover:text-on-ground font-body text-body-md transition-colors duration-hover-fade">
+          <span class="material-symbols-outlined text-lg">explore</span>
+          <span data-design-text-token="body-md">Explorer</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centered Register Card -->
+    <main class="flex-1 flex items-center justify-center px-lg py-2xl">
+      <section class="w-full max-w-md rounded-xl bg-surface border-2 border-surface-border p-xl flex flex-col gap-lg">
+        <div class="flex flex-col items-center text-center gap-sm">
+          <div class="w-14 h-14 rounded-xl bg-surface-raised border-2 border-surface-border flex items-center justify-center text-mint">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: &#39;FILL&#39; 1;">celebration</span>
+          </div>
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Inscription</h1>
+          <p class="font-body text-body-md text-ink-muted text-balance" data-design-text-token="body-md">
+            Crée ton compte gratuitement pour lancer ton premier quiz.
+          </p>
+        </div>
+
+        <form class="flex flex-col gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="reg-name" class="font-body text-label-sm text-on-surface" data-design-text-token="label-sm">Nom d&#39;affichage</label>
+            <input id="reg-name" type="text" placeholder="Ton prénom ou pseudo" class="w-full rounded bg-ground border-2 border-surface-border px-md py-sm font-body text-body-md text-on-ground placeholder:text-ink-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="reg-email" class="font-body text-label-sm text-on-surface" data-design-text-token="label-sm">Email</label>
+            <input id="reg-email" type="email" placeholder="votre@email.com" class="w-full rounded bg-ground border-2 border-surface-border px-md py-sm font-body text-body-md text-on-ground placeholder:text-ink-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="reg-password" class="font-body text-label-sm text-on-surface" data-design-text-token="label-sm">Mot de passe</label>
+            <input id="reg-password" type="password" value="••••••••" class="w-full rounded bg-ground border-2 border-surface-border px-md py-sm font-body text-body-md text-on-ground focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="font-body text-label-sm text-ink-muted" data-design-text-token="label-sm">6 caractères minimum</span>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-sm py-md px-lg rounded bg-primary text-on-primary font-label text-label-lg border-b-4 border-primary-lip hover:brightness-110 active:translate-y-0.5 transition-transform duration-press flex items-center justify-center gap-sm">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">Créer mon compte</span>
+          </button>
+        </form>
+
+        <p class="text-center font-body text-body-md text-ink-muted" data-design-text-token="body-md">
+          Déjà un compte ? <a href="#" class="text-accent font-semibold hover:underline">Se connecter</a>
+        </p>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

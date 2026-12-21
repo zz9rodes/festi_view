@@ -1,116 +1,169 @@
 <template>
-  <div class="min-h-screen">
-    <FestiveHeader />
-    
-    <main class="max-w-4xl mx-auto px-4 py-8">
-      <div class="flex items-center gap-3 mb-8">
-        <router-link to="/admin/users" class="text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft class="w-5 h-5" />
-        </router-link>
-        <h1 class="text-3xl font-bold text-foreground">Détails utilisateur</h1>
-      </div>
+  <div class="flex min-h-screen flex-col">
+    <AppHeader />
 
-      <div v-if="loading" class="text-center py-12">
-        <Loader2 class="w-8 h-8 animate-spin mx-auto text-primary" />
+    <main class="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-lg px-lg py-xl pb-28 md:pb-8">
+      <!-- Header -->
+      <section class="flex items-center gap-md">
+        <router-link
+          to="/admin/users"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-surface-border bg-surface-raised text-ink-muted transition-colors duration-hover-fade hover:text-on-ground"
+          aria-label="Retour aux utilisateurs"
+        >
+          <span class="material-symbols-outlined text-xl">arrow_back</span>
+        </router-link>
+        <h1 class="font-display text-display-lg-mobile text-on-ground md:text-display-lg">
+          Détails utilisateur
+        </h1>
+      </section>
+
+      <!-- Loading -->
+      <div
+        v-if="loading"
+        class="flex flex-col items-center justify-center gap-sm py-2xl text-center"
+      >
+        <Loader2 class="h-8 w-8 animate-spin text-accent" />
+        <p class="font-body text-body-md text-ink-muted">Chargement du profil...</p>
       </div>
 
       <template v-else-if="userData">
-        <!-- User Info Card -->
-        <div class="card mb-8">
-          <div class="flex items-center gap-4 mb-6">
-            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center overflow-hidden">
-              <img 
-                v-if="userData.user.avatar" 
-                :src="userData.user.avatar" 
-                :alt="userData.user.display_name" 
-                class="w-full h-full object-cover"
+        <!-- User info -->
+        <section class="card flex flex-col gap-lg">
+          <div class="flex flex-col items-start gap-md sm:flex-row sm:items-center">
+            <div
+              class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-accent bg-primary/20"
+            >
+              <img
+                v-if="userData.user.avatar"
+                :src="userData.user.avatar"
+                :alt="userData.user.display_name"
+                class="h-full w-full object-cover"
               />
-              <span v-else class="text-3xl">👤</span>
+              <span v-else class="font-display text-headline-lg text-accent">
+                {{ getInitials(userData.user.display_name) }}
+              </span>
             </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-2xl font-bold text-foreground">{{ userData.user.display_name }}</h2>
-                <span v-if="userData.user.is_admin" class="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full">
+
+            <div class="flex min-w-0 flex-1 flex-col gap-xs">
+              <div class="flex flex-wrap items-center gap-sm">
+                <h2 class="break-words font-display text-headline-lg text-on-surface">
+                  {{ userData.user.display_name }}
+                </h2>
+                <span v-if="userData.user.is_admin" class="pill pill-primary">
+                  <span class="material-symbols-outlined text-base">shield</span>
                   Admin
                 </span>
               </div>
-              <p class="text-muted-foreground">{{ userData.user.email }}</p>
-              <code class="text-xs bg-muted px-2 py-1 rounded mt-1 inline-block">
-                {{ userData.user.public_key }}
-              </code>
-            </div>
-          </div>
-        </div>
-
-        <!-- Messages Section -->
-        <div class="mb-8">
-          <h3 class="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-            <MessageSquare class="w-5 h-5" />
-            Messages reçus ({{ userData.messages?.length || 0 }})
-          </h3>
-
-          <div v-if="!userData.messages || userData.messages.length === 0" class="card text-center py-8">
-            <p class="text-muted-foreground">Aucun message reçu</p>
-          </div>
-
-          <div v-else class="space-y-3">
-            <div 
-              v-for="message in userData.messages" 
-              :key="message.id"
-              class="card"
-            >
-              <p class="text-foreground whitespace-pre-wrap">{{ message.content }}</p>
-              <p class="text-xs text-muted-foreground mt-2">
-                {{ formatDate(message.created_at) }}
+              <p class="break-all font-body text-body-md text-ink-muted">
+                {{ userData.user.email }}
               </p>
             </div>
           </div>
-        </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="field-label">Clé publique</span>
+            <code
+              class="block select-all break-all rounded-lg border-2 border-surface-border bg-ground px-md py-sm font-mono text-body-md text-on-ground"
+            >
+              {{ userData.user.public_key }}
+            </code>
+          </div>
+        </section>
+
+        <!-- Messages -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="flex items-center gap-sm font-headline text-headline-md text-on-surface">
+              <span class="material-symbols-outlined text-2xl text-primary-soft">mail</span>
+              Messages reçus
+            </h2>
+            <span class="pill pill-neutral tabular-nums">
+              {{ userData.messages?.length || 0 }}
+            </span>
+          </div>
+
+          <EmptyState
+            v-if="!userData.messages || userData.messages.length === 0"
+            icon="inbox"
+            title="Aucun message reçu"
+            text="Cet utilisateur n'a encore reçu aucun message anonyme."
+          />
+
+          <div v-else class="flex flex-col gap-md">
+            <article
+              v-for="(message, index) in userData.messages"
+              :key="message.id"
+              class="card flex flex-col gap-md"
+            >
+              <div class="flex items-center gap-sm">
+                <div
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-surface-border bg-surface-raised text-primary-soft"
+                >
+                  <span class="material-symbols-outlined filled text-lg">visibility_off</span>
+                </div>
+                <div class="flex min-w-0 flex-col">
+                  <span class="font-title text-title-md text-on-surface">
+                    Anonyme #{{ userData.messages.length - index }}
+                  </span>
+                  <span class="font-body text-label-sm text-ink-muted">
+                    {{ formatDateTime(message.created_at) }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="whitespace-pre-wrap break-words font-body text-body-lg text-on-ground">
+                {{ message.content }}
+              </p>
+            </article>
+          </div>
+        </section>
       </template>
 
-      <div v-else class="card text-center py-12">
-        <div class="text-4xl mb-4">😕</div>
-        <p class="text-destructive">Utilisateur non trouvé</p>
+      <!-- Not found -->
+      <div v-else class="mx-auto w-full max-w-lg">
+        <EmptyState
+          icon="person_off"
+          title="Utilisateur non trouvé"
+          text="Ce compte n'existe pas ou n'est plus disponible."
+          tone="primary"
+        >
+          <router-link to="/admin/users" class="btn btn-primary">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+            Retour aux utilisateurs
+          </router-link>
+        </EmptyState>
       </div>
     </main>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { ArrowLeft, MessageSquare, Loader2 } from 'lucide-vue-next'
-import FestiveHeader from '@/components/FestiveHeader.vue'
-import { adminApi } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { Loader2 } from "lucide-vue-next";
+import AppHeader from "@/components/layout/AppHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
+import { adminApi } from "@/services/api";
+import { formatDateTime, getInitials } from "@/utils/format";
 
-const route = useRoute()
-const loading = ref(true)
-const userData = ref(null)
+const route = useRoute();
+const loading = ref(true);
+const userData = ref(null);
 
 onMounted(async () => {
-  const publicKey = route.params.publicKey
+  const publicKey = route.params.publicKey;
   if (!publicKey) {
-    loading.value = false
-    return
+    loading.value = false;
+    return;
   }
 
   try {
-    const response = await adminApi.getUserMessages(publicKey)
-    userData.value = response
-  } catch (e) {
-    console.error('Failed to load user data:', e)
+    const response = await adminApi.getUserMessages(publicKey);
+    userData.value = response;
+  } catch {
+    userData.value = null;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-})
-
-function formatDate(dateString) {
-  return new Date(dateString).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+});
 </script>

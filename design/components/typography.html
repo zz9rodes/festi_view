@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typography — Quiwiz Arcade Party</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-ground text-on-ground font-body p-xl max-w-5xl mx-auto">
+
+  <header class="mb-xl">
+    <h1 class="font-headline text-headline-lg text-on-ground mb-sm">Typography</h1>
+    <p class="text-body-md text-ink-muted">
+      Échelle typographique associant Fredoka (titres) et Plus Jakarta Sans (lecture).
+    </p>
+  </header>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">display</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Utilisé pour le titre principal de la page ou du quiz vedette.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: typography-display -->
+      <h1
+        data-component-id="typography-display"
+        data-component-type="typography"
+        data-component-variant="display"
+        data-design-text-token="display-lg"
+        class="font-display text-display-lg text-on-ground"
+      >Otaku Max quiz</h1>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">body</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Texte courant pour les descriptions, questions et messages anonymes.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: typography-body -->
+      <p
+        data-component-id="typography-body"
+        data-component-type="typography"
+        data-component-variant="body"
+        data-design-text-token="body-md"
+        class="font-body text-body-md text-ink-muted"
+      >Créez des quiz amusants pour vos amis et découvrez qui vous connaît le mieux.</p>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">label</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Libellés courts pour les boutons, badges et compteurs.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: typography-label -->
+      <span
+        data-component-id="typography-label"
+        data-component-type="typography"
+        data-component-variant="label"
+        data-design-text-token="label-sm"
+        class="font-body text-label-sm text-ink-muted"
+      >28 questions</span>
+    </div>
+  </section>
+
+</body>
+</html>
