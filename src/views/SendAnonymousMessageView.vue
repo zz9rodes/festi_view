@@ -153,12 +153,12 @@
 
             <button
               type="submit"
-              :disabled="messagesStore.loading || !content.trim()"
+              :disabled="sending || !content.trim()"
               class="btn btn-primary w-full"
             >
-              <Loader2 v-if="messagesStore.loading" class="h-4 w-4 animate-spin" />
+              <Loader2 v-if="sending" class="h-4 w-4 animate-spin" />
               <span v-else class="material-symbols-outlined text-lg">send</span>
-              {{ messagesStore.loading ? "Envoi en cours..." : "Envoyer anonymement" }}
+              {{ sending ? "Envoi en cours..." : "Envoyer anonymement" }}
             </button>
           </form>
         </section>
@@ -176,6 +176,7 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import { useMessagesStore } from "@/stores/messages";
 import { useAuthStore } from "@/stores/auth";
 import { usersApi } from "@/services/api";
+import { createIdempotencyKey } from "@/utils/idempotency";
 
 const route = useRoute();
 const messagesStore = useMessagesStore();
@@ -183,6 +184,8 @@ const authStore = useAuthStore();
 
 const content = ref("");
 const success = ref(false);
+const sending = ref(false);
+const messageKey = ref(createIdempotencyKey());
 
 const recipient = ref(null);
 const loadingRecipient = ref(true);
@@ -214,13 +217,20 @@ onMounted(async () => {
 });
 
 async function handleSubmit() {
+  if (sending.value) return;
   const publicKey = route.params.publicKey;
   if (!publicKey) return;
 
-  const result = await messagesStore.sendMessage(publicKey, content.value);
-  if (result) {
-    success.value = true;
-    content.value = "";
+  sending.value = true;
+  try {
+    const result = await messagesStore.sendMessage(publicKey, content.value, messageKey.value);
+    if (result) {
+      success.value = true;
+      content.value = "";
+      messageKey.value = createIdempotencyKey();
+    }
+  } finally {
+    sending.value = false;
   }
 }
 

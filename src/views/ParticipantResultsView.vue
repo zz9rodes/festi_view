@@ -4,15 +4,31 @@
       class="flex w-full max-w-xl flex-col items-center gap-lg rounded-xl border-2 border-surface-border bg-surface p-lg text-center shadow-tactile-card md:p-xl"
     >
       <span class="pill border border-accent/40 bg-accent/15 text-accent">
-        <span class="material-symbols-outlined filled text-base">sports_score</span>
-        Quiz terminé
+        <span class="material-symbols-outlined filled text-base">{{
+          isPollResult ? "how_to_vote" : "sports_score"
+        }}</span>
+        {{ isPollResult ? "Sondage terminé" : "Quiz terminé" }}
+      </span>
+
+      <span
+        v-if="timeExpired"
+        class="pill border border-danger/40 bg-danger/15 text-danger"
+      >
+        <span class="material-symbols-outlined text-base">timer_off</span>
+        Temps écoulé
       </span>
 
       <div class="flex flex-col items-center gap-sm">
         <h1 class="font-display text-display-lg-mobile text-on-ground md:text-display-lg">
-          Félicitations {{ name }} !
+          {{ isPollResult ? `Merci ${name} !` : `Félicitations ${name} !` }}
         </h1>
-        <p class="font-body text-body-lg text-ink-muted">
+        <p v-if="timeExpired" class="font-body text-body-lg text-danger">
+          Le temps est écoulé : tes réponses ont été enregistrées telles quelles.
+        </p>
+        <p v-else-if="isPollResult" class="font-body text-body-lg text-ink-muted">
+          Tes réponses au sondage ont bien été enregistrées.
+        </p>
+        <p v-else class="font-body text-body-lg text-ink-muted">
           Tu as obtenu
           <span class="font-display tabular-nums text-on-ground">{{ score }} / {{ total }}</span>
           points
@@ -20,6 +36,7 @@
       </div>
 
       <div
+        v-if="!isPollResult"
         class="flex w-full flex-col items-center gap-sm rounded-xl border-2 border-surface-border bg-ground p-lg"
       >
         <div
@@ -41,7 +58,11 @@
           <span class="material-symbols-outlined text-lg">home</span>
           Retour à l'accueil
         </router-link>
-        <router-link :to="`/quiz/${route.params.id}/podium`" class="btn btn-secondary sm:flex-1">
+        <router-link
+          v-if="!isPollResult"
+          :to="`/quiz/${route.params.id}/podium`"
+          class="btn btn-secondary sm:flex-1"
+        >
           <span class="material-symbols-outlined filled text-lg text-accent">leaderboard</span>
           Voir le podium
         </router-link>
@@ -59,8 +80,12 @@ const route = useRoute();
 
 const name = computed(() => route.query.name || "Participant");
 const score = computed(() => parseInt(route.query.score) || 0);
-const total = computed(() => parseInt(route.query.total) || 1);
-const percentage = computed(() => Math.round((score.value / total.value) * 100));
+const total = computed(() => parseInt(route.query.total) || 0);
+const timeExpired = computed(() => route.query.expired === "1");
+const isPollResult = computed(() => total.value <= 0);
+const percentage = computed(() =>
+  total.value > 0 ? Math.round((score.value / total.value) * 100) : 0
+);
 
 const tier = computed(() => {
   if (percentage.value >= 80) {
@@ -99,6 +124,7 @@ const message = computed(() => {
 });
 
 onMounted(() => {
+  if (isPollResult.value || timeExpired.value) return;
   confetti({
     particleCount: 150,
     spread: 100,

@@ -17,13 +17,25 @@
 
         <div class="flex shrink-0 items-center gap-sm">
           <span
-            v-if="phase === 'playing' && quiz?.questions?.length"
+            v-if="phase === 'playing' && hasTimer"
+            class="pill tabular-nums"
+            :class="
+              remainingSeconds <= 10
+                ? 'border border-danger/40 bg-danger/15 text-danger'
+                : 'pill-sky'
+            "
+          >
+            <span class="material-symbols-outlined text-base">timer</span>
+            {{ timeLabel }}
+          </span>
+          <span
+            v-if="phase === 'playing' && gradedCount > 0"
             class="hidden rounded-full border border-surface-border bg-surface px-md py-xs font-body text-label-sm tabular-nums text-ink-muted sm:inline-flex"
           >
             {{ currentQuestionIndex + 1 }} / {{ quiz.questions.length }}
           </span>
           <span
-            v-if="phase === 'playing'"
+            v-if="phase === 'playing' && gradedCount > 0"
             class="pill pill-accent tabular-nums"
           >
             <span class="material-symbols-outlined filled text-base">star</span>
@@ -92,6 +104,13 @@
             {{ quiz.questions?.length || 0 }} question{{ (quiz.questions?.length || 0) > 1 ? "s" : "" }}
             t'attendent. Bonne chance !
           </p>
+          <p
+            v-if="hasTimer"
+            class="flex items-center justify-center gap-xs font-body text-body-md text-sky"
+          >
+            <span class="material-symbols-outlined text-base">timer</span>
+            Durée : {{ quiz.time_limit_seconds / 60 }} min — les réponses sont bloquées quand le temps est écoulé.
+          </p>
 
           <form class="mt-sm flex w-full max-w-sm flex-col gap-md" @submit.prevent="startQuiz">
             <div class="flex flex-col gap-xs">
@@ -126,8 +145,12 @@
             <span class="font-body text-label-sm uppercase tracking-wide text-ink-muted">
               Question {{ currentQuestionIndex + 1 }} sur {{ quiz.questions.length }}
             </span>
-            <span class="font-display text-title-md tabular-nums text-accent">
+            <span v-if="gradedCount > 0" class="font-display text-title-md tabular-nums text-accent">
               {{ score }} point{{ score > 1 ? "s" : "" }}
+            </span>
+            <span v-else class="pill pill-sky">
+              <span class="material-symbols-outlined filled text-base">how_to_vote</span>
+              Sondage
             </span>
           </div>
           <div class="h-3 w-full overflow-hidden rounded-full border border-surface-border bg-surface">
@@ -150,7 +173,7 @@
               v-for="(option, index) in shuffledOptions"
               :key="`${currentQuestionIndex}-${option.originalIndex}`"
               type="button"
-              :disabled="selectedAnswer !== null"
+              :disabled="selectedAnswer !== null || timeExpired"
               class="flex w-full items-center gap-md rounded-lg border-2 px-md py-md text-left font-body text-body-lg transition-all duration-hover-fade"
               :class="getOptionClass(option.originalIndex)"
               @click="selectAnswer(option.originalIndex)"
@@ -163,7 +186,12 @@
               </span>
               <span class="flex-1">{{ option.text }}</span>
               <span
-                v-if="
+                v-if="selectedAnswer !== null && option.originalIndex === selectedAnswer && isPollQ"
+                class="material-symbols-outlined filled text-2xl text-sky"
+                >check_circle</span
+              >
+              <span
+                v-else-if="
                   selectedAnswer !== null &&
                   option.originalIndex === currentQ.correct_option_index
                 "
@@ -183,24 +211,36 @@
           </div>
         </div>
 
-        <!-- Feedback -->
+        <!-- Temps écoulé -->
         <div
-          v-if="selectedAnswer !== null"
-          class="flex animate-pop-in flex-col items-center gap-md"
+          v-if="timeExpired"
+          class="flex animate-pop-in items-center justify-center gap-sm rounded-lg border-2 border-danger/50 bg-danger/10 px-lg py-md text-center font-title text-title-md text-danger"
         >
+          <span class="material-symbols-outlined filled text-xl">timer_off</span>
+          Temps écoulé ! Tu ne peux plus répondre, tes réponses sont conservées.
+        </div>
+
+        <!-- Feedback -->
           <div
-            class="flex w-full items-center justify-center gap-sm rounded-lg border-2 px-lg py-md font-title text-title-md"
-            :class="
-              isCorrect
-                ? 'border-mint/50 bg-mint/10 text-mint'
-                : 'border-danger/50 bg-danger/10 text-danger'
-            "
+            v-if="selectedAnswer !== null || timeExpired"
+            class="flex animate-pop-in flex-col items-center gap-md"
           >
-            <span class="material-symbols-outlined filled text-xl">{{
-              isCorrect ? "celebration" : "sentiment_dissatisfied"
-            }}</span>
-            {{ feedback }}
-          </div>
+            <div
+              v-if="selectedAnswer !== null"
+              class="flex w-full items-center justify-center gap-sm rounded-lg border-2 px-lg py-md font-title text-title-md"
+              :class="
+                isPollQ
+                  ? 'border-sky/50 bg-sky/10 text-sky'
+                  : isCorrect
+                    ? 'border-mint/50 bg-mint/10 text-mint'
+                    : 'border-danger/50 bg-danger/10 text-danger'
+              "
+            >
+              <span class="material-symbols-outlined filled text-xl">{{
+                isPollQ ? "how_to_vote" : isCorrect ? "celebration" : "sentiment_dissatisfied"
+              }}</span>
+              {{ feedback }}
+            </div>
 
           <button
             type="button"
@@ -210,14 +250,16 @@
           >
             <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
             <span v-else class="material-symbols-outlined text-lg">{{
-              currentQuestionIndex < quiz.questions.length - 1 ? "arrow_forward" : "leaderboard"
+              timeExpired || currentQuestionIndex >= quiz.questions.length - 1
+                ? "leaderboard"
+                : "arrow_forward"
             }}</span>
             {{
               submitting
                 ? "Envoi en cours..."
-                : currentQuestionIndex < quiz.questions.length - 1
-                  ? "Question suivante"
-                  : "Voir les résultats"
+                : timeExpired || currentQuestionIndex >= quiz.questions.length - 1
+                  ? "Voir les résultats"
+                  : "Question suivante"
             }}
           </button>
         </div>
@@ -227,12 +269,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Loader2 } from "lucide-vue-next";
 import { useQuizStore } from "@/stores/quiz";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import confetti from "canvas-confetti";
+import { createIdempotencyKey } from "@/utils/idempotency";
 
 const route = useRoute();
 const router = useRouter();
@@ -252,6 +295,11 @@ const answers = ref([]);
 const submitting = ref(false);
 const alreadyParticipated = ref(false);
 const feedback = ref("");
+const participationKey = ref(createIdempotencyKey());
+const remainingSeconds = ref(null);
+const timeExpired = ref(false);
+let timerId = null;
+let startedAt = null;
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
@@ -274,15 +322,36 @@ function pickRandom(list) {
 
 const currentQ = computed(() => quiz.value?.questions?.[currentQuestionIndex.value] || {});
 
+const hasTimer = computed(() => (quiz.value?.time_limit_seconds || 0) > 0);
+
+const timeLabel = computed(() => {
+  const seconds = Math.max(remainingSeconds.value ?? 0, 0);
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+});
+
+const isPollQ = computed(() => {
+  const q = currentQ.value;
+  if (!q.id) return false;
+  return q.type === "poll" || q.correct_option_index === null || q.correct_option_index === undefined;
+});
+
+const gradedCount = computed(() =>
+  (quiz.value?.questions || []).filter(
+    (q) => q.type !== "poll" && q.correct_option_index !== null && q.correct_option_index !== undefined
+  ).length
+);
+
 const shuffledOptions = computed(() => {
   if (!currentQ.value.options) return [];
-  return currentQ.value.options
-    .map((text, originalIndex) => ({ text, originalIndex }))
-    .sort(() => Math.random() - 0.5);
+  const mapped = currentQ.value.options.map((text, originalIndex) => ({ text, originalIndex }));
+  // Keep natural order for Vrai/Faux
+  if (currentQ.value.type === "true_false") return mapped;
+  return mapped.sort(() => Math.random() - 0.5);
 });
 
 const isCorrect = computed(
-  () => selectedAnswer.value === currentQ.value.correct_option_index
+  () => !isPollQ.value && selectedAnswer.value === currentQ.value.correct_option_index
 );
 
 onMounted(async () => {
@@ -303,11 +372,49 @@ onMounted(async () => {
 });
 
 function startQuiz() {
+  participationKey.value = createIdempotencyKey();
+  timeExpired.value = false;
+  startedAt = Date.now();
   phase.value = "playing";
+  startTimer();
 }
+
+function stopTimer() {
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function startTimer() {
+  if (!hasTimer.value) return;
+  stopTimer();
+  remainingSeconds.value = quiz.value.time_limit_seconds;
+  timerId = setInterval(() => {
+    remainingSeconds.value -= 1;
+    if (remainingSeconds.value <= 0) {
+      remainingSeconds.value = 0;
+      timeExpired.value = true;
+      stopTimer();
+    }
+  }, 1000);
+}
+
+onBeforeUnmount(stopTimer);
 
 function selectAnswer(index) {
   selectedAnswer.value = index;
+
+  if (isPollQ.value) {
+    feedback.value = "Réponse enregistrée !";
+    answers.value.push({
+      question_id: currentQ.value.id,
+      selected_option_index: index,
+      correct: false,
+    });
+    return;
+  }
+
   const correct = index === currentQ.value.correct_option_index;
 
   if (correct) {
@@ -334,6 +441,12 @@ function getOptionClass(index) {
   if (selectedAnswer.value === null) {
     return "cursor-pointer border-surface-border bg-surface-raised text-on-surface-raised hover:border-accent hover:brightness-110 active:translate-y-0.5";
   }
+  if (isPollQ.value) {
+    if (index === selectedAnswer.value) {
+      return "border-sky bg-sky/10 text-on-ground";
+    }
+    return "border-surface-border bg-ground text-ink-muted opacity-50";
+  }
   if (index === currentQ.value.correct_option_index) {
     return "border-mint bg-mint/10 text-on-ground";
   }
@@ -347,6 +460,12 @@ function getOptionLetterClass(index) {
   if (selectedAnswer.value === null) {
     return "border-surface-border bg-ground text-ink-muted";
   }
+  if (isPollQ.value) {
+    if (index === selectedAnswer.value) {
+      return "border-sky bg-sky text-on-sky";
+    }
+    return "border-surface-border bg-ground text-ink-muted";
+  }
   if (index === currentQ.value.correct_option_index) {
     return "border-mint-lip bg-mint text-on-mint";
   }
@@ -356,33 +475,51 @@ function getOptionLetterClass(index) {
   return "border-surface-border bg-ground text-ink-muted";
 }
 
+async function submitQuiz() {
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    const elapsed = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+    const durationSeconds = timeExpired.value
+      ? quiz.value.time_limit_seconds
+      : elapsed;
+    const result = await quizStore.submitParticipation(
+      quiz.value.id,
+      participantName.value,
+      answers.value,
+      durationSeconds,
+      participationKey.value
+    );
+    if (result) {
+      stopTimer();
+      setCookie(`quiz_done_${quiz.value.id}`, "1");
+      participationKey.value = createIdempotencyKey();
+      router.push({
+        path: `/quiz/${quiz.value.id}/results`,
+        query: {
+          name: participantName.value,
+          score: score.value,
+          total: gradedCount.value,
+          expired: timeExpired.value ? "1" : undefined,
+        },
+      });
+    }
+  } finally {
+    submitting.value = false;
+  }
+}
+
 async function nextQuestion() {
+  if (timeExpired.value) {
+    await submitQuiz();
+    return;
+  }
   if (currentQuestionIndex.value < quiz.value.questions.length - 1) {
     currentQuestionIndex.value++;
     selectedAnswer.value = null;
     feedback.value = "";
   } else {
-    submitting.value = true;
-    try {
-      const result = await quizStore.submitParticipation(
-        quiz.value.id,
-        participantName.value,
-        answers.value
-      );
-      if (result) {
-        setCookie(`quiz_done_${quiz.value.id}`, "1");
-        router.push({
-          path: `/quiz/${quiz.value.id}/results`,
-          query: {
-            name: participantName.value,
-            score: score.value,
-            total: quiz.value.questions.length,
-          },
-        });
-      }
-    } finally {
-      submitting.value = false;
-    }
+    await submitQuiz();
   }
 }
 </script>

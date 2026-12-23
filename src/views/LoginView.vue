@@ -51,10 +51,10 @@
             <p class="font-body text-body-md text-danger">{{ authStore.error }}</p>
           </div>
 
-          <button type="submit" :disabled="authStore.loading" class="btn btn-primary w-full">
-            <Loader2 v-if="authStore.loading" class="h-4 w-4 animate-spin" />
+          <button type="submit" :disabled="submitting" class="btn btn-primary w-full">
+            <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
             <span v-else class="material-symbols-outlined text-lg">login</span>
-            {{ authStore.loading ? "Connexion..." : "Se connecter" }}
+            {{ submitting ? "Connexion..." : "Se connecter" }}
           </button>
         </form>
 
@@ -81,11 +81,18 @@ const router = useRouter();
 
 const email = ref("");
 const password = ref("");
+const submitting = ref(false);
 
 async function handleSubmit() {
-  const success = await authStore.login(email.value, password.value);
-  if (success) {
-    router.push("/dashboard");
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    const success = await authStore.login(email.value, password.value);
+    if (success) {
+      router.push("/dashboard");
+    }
+  } finally {
+    submitting.value = false;
   }
 }
 </script>

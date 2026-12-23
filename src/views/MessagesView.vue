@@ -165,7 +165,7 @@
           <button
             type="button"
             class="btn btn-danger btn-sm"
-            :disabled="messagesStore.loading"
+            :disabled="deleting"
             @click="confirmDelete"
           >
             <span class="material-symbols-outlined text-lg">delete</span>
@@ -193,6 +193,7 @@ const authStore = useAuthStore();
 const { copied, copy } = useClipboard();
 
 const messageToDelete = ref(null);
+const deleting = ref(false);
 
 const shareLink = computed(() => {
   const baseUrl = window.location.origin;
@@ -216,10 +217,15 @@ function shareMessage(message) {
 }
 
 async function confirmDelete() {
-  if (!messageToDelete.value) return;
-  const deleted = await messagesStore.deleteMessage(messageToDelete.value.id);
-  if (deleted) {
-    messageToDelete.value = null;
+  if (deleting.value || !messageToDelete.value) return;
+  deleting.value = true;
+  try {
+    const deleted = await messagesStore.deleteMessage(messageToDelete.value.id);
+    if (deleted) {
+      messageToDelete.value = null;
+    }
+  } finally {
+    deleting.value = false;
   }
 }
 </script>

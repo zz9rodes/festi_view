@@ -95,10 +95,16 @@
                 >
                   <span class="material-symbols-outlined text-2xl">quiz</span>
                 </span>
-                <span class="pill pill-neutral tabular-nums">
-                  <span class="material-symbols-outlined text-base">help</span>
-                  {{ quiz.question_count || 0 }} question{{ (quiz.question_count || 0) > 1 ? "s" : "" }}
-                </span>
+                <div class="flex flex-wrap items-center justify-end gap-xs">
+                  <span class="pill pill-neutral tabular-nums">
+                    <span class="material-symbols-outlined text-base">help</span>
+                    {{ quiz.question_count || 0 }} question{{ (quiz.question_count || 0) > 1 ? "s" : "" }}
+                  </span>
+                  <span v-if="quiz.time_limit_seconds" class="pill pill-sky tabular-nums">
+                    <span class="material-symbols-outlined text-base">timer</span>
+                    {{ quiz.time_limit_seconds / 60 }} min
+                  </span>
+                </div>
               </div>
 
               <div class="flex flex-col gap-xs">
@@ -146,7 +152,7 @@
         >
           <button
             class="btn btn-secondary btn-sm"
-            :disabled="pagination.page <= 1"
+            :disabled="loading || pagination.page <= 1"
             @click="loadQuizzes(pagination.page - 1)"
           >
             <span class="material-symbols-outlined text-lg">chevron_left</span>
@@ -157,7 +163,7 @@
           </span>
           <button
             class="btn btn-secondary btn-sm"
-            :disabled="pagination.page >= pagination.total_pages"
+            :disabled="loading || pagination.page >= pagination.total_pages"
             @click="loadQuizzes(pagination.page + 1)"
           >
             Suivant
@@ -182,9 +188,12 @@ const authStore = useAuthStore();
 const quizzes = ref([]);
 const pagination = ref(null);
 const loading = ref(true);
+const fetching = ref(false);
 const error = ref(null);
 
 async function loadQuizzes(page = 1) {
+  if (fetching.value) return;
+  fetching.value = true;
   loading.value = true;
   error.value = null;
   try {
@@ -195,6 +204,7 @@ async function loadQuizzes(page = 1) {
     error.value = e.message;
   } finally {
     loading.value = false;
+    fetching.value = false;
   }
 }
 

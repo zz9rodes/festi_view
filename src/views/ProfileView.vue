@@ -138,10 +138,10 @@
           </div>
 
           <div class="flex justify-end border-t border-surface-border pt-md">
-            <button type="submit" :disabled="authStore.loading" class="btn btn-primary w-full sm:w-auto">
-              <Loader2 v-if="authStore.loading" class="h-4 w-4 animate-spin" />
+            <button type="submit" :disabled="submitting" class="btn btn-primary w-full sm:w-auto">
+              <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
               <span v-else class="material-symbols-outlined text-lg">save</span>
-              {{ authStore.loading ? "Enregistrement..." : "Enregistrer les modifications" }}
+              {{ submitting ? "Enregistrement..." : "Enregistrer les modifications" }}
             </button>
           </div>
         </form>
@@ -164,6 +164,7 @@ const router = useRouter();
 const { copied, copy } = useClipboard();
 
 const successMessage = ref("");
+const submitting = ref(false);
 
 const initials = computed(() => getInitials(authStore.user?.display_name || ""));
 
@@ -182,13 +183,19 @@ onMounted(() => {
 });
 
 async function handleSubmit() {
+  if (submitting.value) return;
   successMessage.value = "";
-  const success = await authStore.updateProfile(form.value);
-  if (success) {
-    successMessage.value = "Profil mis à jour avec succès !";
-    setTimeout(() => {
-      successMessage.value = "";
-    }, 3000);
+  submitting.value = true;
+  try {
+    const success = await authStore.updateProfile(form.value);
+    if (success) {
+      successMessage.value = "Profil mis à jour avec succès !";
+      setTimeout(() => {
+        successMessage.value = "";
+      }, 3000);
+    }
+  } finally {
+    submitting.value = false;
   }
 }
 

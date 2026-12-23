@@ -91,9 +91,15 @@
               <h2 class="break-words font-headline text-headline-md text-on-surface">
                 {{ quiz.title }}
               </h2>
-              <p class="font-body text-body-md tabular-nums text-ink-muted">
-                {{ quiz.question_count || 0 }} question{{ (quiz.question_count || 0) > 1 ? "s" : "" }}
-                · {{ quiz.participant_count || 0 }} participant{{ (quiz.participant_count || 0) > 1 ? "s" : "" }}
+              <p class="flex flex-wrap items-center gap-xs font-body text-body-md tabular-nums text-ink-muted">
+                <span>
+                  {{ quiz.question_count || 0 }} question{{ (quiz.question_count || 0) > 1 ? "s" : "" }}
+                  · {{ quiz.participant_count || 0 }} participant{{ (quiz.participant_count || 0) > 1 ? "s" : "" }}
+                </span>
+                <span v-if="quiz.time_limit_seconds" class="flex items-center gap-xs text-sky">
+                  <span class="material-symbols-outlined text-base">timer</span>
+                  {{ quiz.time_limit_seconds / 60 }} min
+                </span>
               </p>
             </header>
           </div>
@@ -141,7 +147,7 @@
           <button
             type="button"
             class="btn btn-danger btn-sm"
-            :disabled="quizStore.loading"
+            :disabled="deleting"
             @click="confirmDelete"
           >
             <span class="material-symbols-outlined text-lg">delete</span>
@@ -164,6 +170,7 @@ import { useQuizStore } from "@/stores/quiz";
 const quizStore = useQuizStore();
 const showDeleteModal = ref(false);
 const quizToDelete = ref(null);
+const deleting = ref(false);
 
 const totalParticipants = computed(() =>
   quizStore.quizzes.reduce((sum, quiz) => sum + (quiz.participant_count || 0), 0)
@@ -179,10 +186,16 @@ function handleDelete(id) {
 }
 
 async function confirmDelete() {
-  if (quizToDelete.value) {
-    await quizStore.deleteQuiz(quizToDelete.value);
-    showDeleteModal.value = false;
-    quizToDelete.value = null;
+  if (deleting.value || !quizToDelete.value) return;
+  deleting.value = true;
+  try {
+    const deleted = await quizStore.deleteQuiz(quizToDelete.value);
+    if (deleted) {
+      showDeleteModal.value = false;
+      quizToDelete.value = null;
+    }
+  } finally {
+    deleting.value = false;
   }
 }
 

@@ -43,10 +43,14 @@
         </div>
 
         <!-- Stats -->
-        <div class="mb-xl grid grid-cols-1 gap-md sm:grid-cols-3">
+        <div
+          class="mb-xl grid grid-cols-1 gap-md"
+          :class="stats.gradleableCount > 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'"
+        >
           <StatCard icon="groups" label="Participants" :value="stats.participantCount" tone="sky" />
           <StatCard icon="quiz" label="Questions" :value="stats.questionCount" tone="accent" />
           <StatCard
+            v-if="stats.gradleableCount > 0"
             icon="monitoring"
             label="Moyenne"
             :value="`${stats.averagePercentage}%`"
@@ -99,6 +103,7 @@
                 </p>
                 <p class="font-body text-label-sm text-ink-muted">
                   {{ formatShortDate(entry.completed_at) }}
+                  <span v-if="entry.time_expired" class="text-danger"> · Temps écoulé</span>
                 </p>
               </div>
 
@@ -107,9 +112,16 @@
                   class="font-display text-title-md tabular-nums"
                   :class="index === 0 ? 'text-accent' : 'text-on-ground'"
                 >
-                  {{ entry.score }} / {{ entry.total_questions }}
+                  {{
+                    entry.total_questions > 0
+                      ? `${entry.score} / ${entry.total_questions}`
+                      : "—"
+                  }}
                 </p>
-                <p class="font-body text-label-sm tabular-nums text-ink-muted">
+                <p
+                  v-if="entry.total_questions > 0"
+                  class="font-body text-label-sm tabular-nums text-ink-muted"
+                >
                   {{ entry.percentage }}%
                 </p>
               </div>

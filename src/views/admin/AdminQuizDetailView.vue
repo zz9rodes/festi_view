@@ -85,7 +85,18 @@
                 <h3 class="flex-1 break-words pt-xs font-title text-title-md text-on-surface">
                   {{ question.question_text }}
                 </h3>
+                <span class="pill shrink-0" :class="typePillClass(question.type)">
+                  <span class="material-symbols-outlined text-sm">{{ typeIcon(question.type) }}</span>
+                  {{ typeLabel(question.type) }}
+                </span>
               </div>
+
+              <p
+                v-if="question.type === 'poll' || question.correct_option_index === null"
+                class="font-body text-label-sm text-ink-muted"
+              >
+                Sondage : aucune bonne réponse, les votes sont comptés.
+              </p>
 
               <div class="grid grid-cols-1 gap-sm sm:grid-cols-2">
                 <div
@@ -145,6 +156,28 @@ const route = useRoute();
 const loading = ref(true);
 const quiz = ref(null);
 const optionLetters = ["A", "B", "C", "D"];
+
+const questionTypes = [
+  { value: "mcq", label: "QCM", icon: "quiz" },
+  { value: "true_false", label: "Vrai/Faux", icon: "toggle_on" },
+  { value: "poll", label: "Sondage", icon: "how_to_vote" },
+];
+
+function typeLabel(type) {
+  if (type === undefined || type === null) return "QCM";
+  return questionTypes.find((t) => t.value === type)?.label || "QCM";
+}
+
+function typeIcon(type) {
+  if (type === undefined || type === null) return "quiz";
+  return questionTypes.find((t) => t.value === type)?.icon || "quiz";
+}
+
+function typePillClass(type) {
+  if (type === "poll") return "pill-sky";
+  if (type === "true_false") return "pill-accent";
+  return "pill-neutral";
+}
 
 onMounted(async () => {
   const quizId = route.params.id;

@@ -71,6 +71,32 @@
             />
           </div>
 
+          <div class="flex flex-col gap-xs">
+            <span class="field-label">Durée du quiz</span>
+            <div class="flex flex-wrap gap-sm">
+              <button
+                v-for="option in durationOptions"
+                :key="option.label"
+                type="button"
+                class="btn btn-sm"
+                :class="quizDuration === option.value ? 'btn-primary' : 'btn-secondary'"
+                @click="quizDuration = option.value"
+              >
+                <span class="material-symbols-outlined text-base">{{ option.icon }}</span>
+                {{ option.label }}
+              </button>
+            </div>
+            <p class="font-body text-label-sm text-ink-muted">
+              <template v-if="quizDuration">
+                Les joueurs auront {{ quizDuration / 60 }} min pour répondre à toutes les questions.
+                Le quiz est envoyé automatiquement à la fin du temps.
+              </template>
+              <template v-else>
+                Aucune limite de temps : les joueurs répondent à leur rythme.
+              </template>
+            </p>
+          </div>
+
           <div
             v-if="quizStore.error"
             class="flex items-start gap-sm rounded-lg border-2 border-danger/40 bg-danger/10 px-md py-sm"
@@ -83,10 +109,10 @@
             <router-link to="/dashboard" class="btn btn-ghost sm:flex-1">Annuler</router-link>
             <button
               type="submit"
-              :disabled="quizStore.loading || !quizTitle.trim()"
+              :disabled="creatingQuiz || !quizTitle.trim()"
               class="btn btn-primary sm:flex-1"
             >
-              <Loader2 v-if="quizStore.loading" class="h-4 w-4 animate-spin" />
+              <Loader2 v-if="creatingQuiz" class="h-4 w-4 animate-spin" />
               <span v-else class="material-symbols-outlined text-lg">arrow_forward</span>
               Continuer
             </button>
@@ -119,9 +145,30 @@
               <span class="material-symbols-outlined text-base">list_alt</span>
               {{ questions.length }} ajoutée{{ questions.length > 1 ? "s" : "" }}
             </span>
+            <span v-if="quizDuration" class="pill pill-sky shrink-0 self-start tabular-nums sm:self-auto">
+              <span class="material-symbols-outlined text-base">timer</span>
+              {{ quizDuration / 60 }} min
+            </span>
           </div>
 
           <form class="flex flex-col gap-lg" @submit.prevent="handleAddQuestion">
+            <div class="flex flex-col gap-xs">
+              <span class="field-label">Type de question</span>
+              <div class="flex flex-col gap-sm sm:flex-row">
+                <button
+                  v-for="type in questionTypes"
+                  :key="type.value"
+                  type="button"
+                  class="btn flex-1"
+                  :class="currentQuestion.type === type.value ? 'btn-primary' : 'btn-secondary'"
+                  @click="setType(type.value)"
+                >
+                  <span class="material-symbols-outlined text-lg">{{ type.icon }}</span>
+                  {{ type.label }}
+                </button>
+              </div>
+            </div>
+
             <div class="flex flex-col gap-xs">
               <label for="question" class="field-label">Question</label>
               <input
@@ -138,7 +185,15 @@
               <div class="flex flex-col gap-xs">
                 <span class="field-label">Options de réponse</span>
                 <p class="font-body text-label-sm text-ink-muted">
-                  Sélectionne la bonne réponse avec le bouton radio à droite.
+                  <template v-if="currentQuestion.type === 'poll'">
+                    Aucune bonne réponse : les votes de chacun seront comptés.
+                  </template>
+                  <template v-else-if="currentQuestion.type === 'true_false'">
+                    Choisis si la bonne réponse est Vrai ou Faux.
+                  </template>
+                  <template v-else>
+                    Sélectionne la bonne réponse avec le bouton radio à droite.
+                  </template>
                 </p>
               </div>
 
@@ -147,7 +202,7 @@
                 :key="index"
                 class="flex items-center gap-sm rounded-lg border-2 p-sm transition-colors duration-hover-fade"
                 :class="
-                  currentQuestion.correctIndex === index
+                  currentQuestion.type !== 'poll' && currentQuestion.correctIndex === index
                     ? 'border-mint/60 bg-mint/5'
                     : 'border-surface-border bg-ground'
                 "
@@ -156,7 +211,7 @@
                   :for="`option-${index}`"
                   class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border font-display text-title-md transition-colors duration-hover-fade"
                   :class="
-                    currentQuestion.correctIndex === index
+                    currentQuestion.type !== 'poll' && currentQuestion.correctIndex === index
                       ? 'border-mint-lip bg-mint text-on-mint'
                       : 'border-surface-border bg-surface-raised text-ink-muted'
                   "
@@ -165,6 +220,7 @@
                 </label>
 
                 <input
+                  v-if="currentQuestion.type !== 'true_false'"
                   v-model="currentQuestion.options[index]"
                   type="text"
                   required
@@ -172,8 +228,15 @@
                   :placeholder="`Option ${optionLetters[index]}`"
                   :aria-label="`Option ${optionLetters[index]}`"
                 />
+                <span
+                  v-else
+                  class="min-w-0 flex-1 px-xs py-sm font-body text-body-md text-on-ground"
+                >
+                  {{ option }}
+                </span>
 
                 <input
+                  v-if="currentQuestion.type !== 'poll'"
                   :id="`option-${index}`"
                   v-model="currentQuestion.correctIndex"
                   type="radio"
@@ -194,10 +257,10 @@
 
             <button
               type="submit"
-              :disabled="quizStore.loading || !isQuestionValid"
+              :disabled="addingQuestion || !isQuestionValid"
               class="btn btn-primary w-full"
             >
-              <Loader2 v-if="quizStore.loading" class="h-4 w-4 animate-spin" />
+              <Loader2 v-if="addingQuestion" class="h-4 w-4 animate-spin" />
               <span v-else class="material-symbols-outlined text-lg">add_circle</span>
               Ajouter la question
             </button>
@@ -236,9 +299,21 @@
               </span>
               <div class="flex min-w-0 flex-col gap-xs">
                 <span class="font-body text-body-md text-on-ground">{{ q.text }}</span>
-                <span class="flex items-center gap-xs font-body text-label-sm text-mint">
-                  <span class="material-symbols-outlined filled text-sm">check_circle</span>
-                  {{ q.options[q.correctIndex] }}
+                <span class="flex flex-wrap items-center gap-xs">
+                  <span class="pill shrink-0" :class="typePillClass(q.type)">
+                    <span class="material-symbols-outlined text-sm">{{ typeIcon(q.type) }}</span>
+                    {{ typeLabel(q.type) }}
+                  </span>
+                  <span
+                    v-if="q.type !== 'poll'"
+                    class="flex items-center gap-xs font-body text-label-sm text-mint"
+                  >
+                    <span class="material-symbols-outlined filled text-sm">check_circle</span>
+                    {{ q.options[q.correctIndex] }}
+                  </span>
+                  <span v-else class="font-body text-label-sm text-ink-muted">
+                    Votes comptés, aucune bonne réponse
+                  </span>
                 </span>
               </div>
             </li>
@@ -255,58 +330,131 @@ import { useRouter } from "vue-router";
 import { Loader2 } from "lucide-vue-next";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import { useQuizStore } from "@/stores/quiz";
+import { createIdempotencyKey } from "@/utils/idempotency";
 
 const quizStore = useQuizStore();
 const router = useRouter();
 
 const optionLetters = ["A", "B", "C", "D"];
 
+const questionTypes = [
+  { value: "mcq", label: "QCM", icon: "quiz" },
+  { value: "true_false", label: "Vrai/Faux", icon: "toggle_on" },
+  { value: "poll", label: "Sondage", icon: "how_to_vote" },
+];
+
+const durationOptions = [
+  { label: "Sans limite", value: null, icon: "all_inclusive" },
+  { label: "1 min", value: 60, icon: "timer" },
+  { label: "2 min", value: 120, icon: "timer" },
+  { label: "5 min", value: 300, icon: "timer" },
+  { label: "10 min", value: 600, icon: "timer" },
+];
+
 const step = ref("title");
 const quizTitle = ref("");
+const quizDuration = ref(null);
 const quizId = ref(null);
 const questions = ref([]);
+const creatingQuiz = ref(false);
+const addingQuestion = ref(false);
+const quizKey = ref(createIdempotencyKey());
+const questionKey = ref(createIdempotencyKey());
 
 const currentQuestion = ref({
   text: "",
+  type: "mcq",
   options: ["", "", "", ""],
   correctIndex: 0,
 });
 
+function typeLabel(type) {
+  return questionTypes.find((t) => t.value === type)?.label || "QCM";
+}
+
+function typeIcon(type) {
+  return questionTypes.find((t) => t.value === type)?.icon || "quiz";
+}
+
+function typePillClass(type) {
+  if (type === "poll") return "pill-sky";
+  if (type === "true_false") return "pill-accent";
+  return "pill-neutral";
+}
+
+function setType(type) {
+  if (currentQuestion.value.type === type) return;
+  currentQuestion.value.type = type;
+  if (type === "true_false") {
+    currentQuestion.value.options = ["Vrai", "Faux"];
+    currentQuestion.value.correctIndex = 0;
+  } else {
+    currentQuestion.value.options = ["", "", "", ""];
+    currentQuestion.value.correctIndex = type === "poll" ? null : 0;
+  }
+}
+
+function resetCurrentQuestion() {
+  const type = currentQuestion.value.type;
+  currentQuestion.value = {
+    text: "",
+    type,
+    options: type === "true_false" ? ["Vrai", "Faux"] : ["", "", "", ""],
+    correctIndex: type === "poll" ? null : 0,
+  };
+}
+
 const isQuestionValid = computed(() => {
-  return (
-    currentQuestion.value.text.trim() &&
-    currentQuestion.value.options.every((o) => o.trim()) &&
-    currentQuestion.value.correctIndex !== null
-  );
+  const q = currentQuestion.value;
+  if (!q.text.trim()) return false;
+  if (q.type === "true_false") return q.correctIndex === 0 || q.correctIndex === 1;
+  if (q.type === "poll") return q.options.every((o) => o.trim());
+  return q.options.every((o) => o.trim()) && q.correctIndex !== null;
 });
 
 async function handleCreateQuiz() {
-  const quiz = await quizStore.createQuiz(quizTitle.value);
-  if (quiz) {
-    quizId.value = quiz.id;
-    step.value = "questions";
+  if (creatingQuiz.value) return;
+  creatingQuiz.value = true;
+  try {
+    const quiz = await quizStore.createQuiz(quizTitle.value, quizDuration.value, quizKey.value);
+    if (quiz) {
+      quizId.value = quiz.id;
+      step.value = "questions";
+    }
+  } finally {
+    creatingQuiz.value = false;
   }
 }
 
 async function handleAddQuestion() {
-  const question = await quizStore.addQuestion(quizId.value, {
-    question_text: currentQuestion.value.text,
-    options: currentQuestion.value.options,
-    correct_option_index: currentQuestion.value.correctIndex,
-  });
+  if (addingQuestion.value) return;
+  addingQuestion.value = true;
+  try {
+    const q = currentQuestion.value;
+    const question = await quizStore.addQuestion(
+      quizId.value,
+      {
+        question_text: q.text,
+        type: q.type,
+        options: q.type === "true_false" ? ["Vrai", "Faux"] : [...q.options],
+        correct_option_index: q.type === "poll" ? null : q.correctIndex,
+      },
+      questionKey.value
+    );
 
-  if (question) {
-    questions.value.push({
-      text: currentQuestion.value.text,
-      options: [...currentQuestion.value.options],
-      correctIndex: currentQuestion.value.correctIndex,
-    });
+    if (question) {
+      questions.value.push({
+        text: q.text,
+        type: q.type,
+        options: [...q.options],
+        correctIndex: q.correctIndex,
+      });
 
-    currentQuestion.value = {
-      text: "",
-      options: ["", "", "", ""],
-      correctIndex: 0,
-    };
+      questionKey.value = createIdempotencyKey();
+      resetCurrentQuestion();
+    }
+  } finally {
+    addingQuestion.value = false;
   }
 }
 
