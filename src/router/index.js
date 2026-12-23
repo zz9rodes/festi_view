@@ -51,6 +51,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: "/dashboard/edit/:id",
+    name: "edit-quiz",
+    component: () => import("@/views/EditQuizView.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
     path: "/dashboard/preview/:id",
     name: "preview-quiz",
     component: () => import("@/views/PreviewQuizView.vue"),

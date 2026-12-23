@@ -87,6 +87,35 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
+    async function updateQuestion(questionId, questionData) {
+        loading.value = true
+        error.value = null
+
+        try {
+            return await questionsApi.updateQuestion(questionId, questionData)
+        } catch (e) {
+            error.value = e.message
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
+    async function deleteQuestion(questionId) {
+        loading.value = true
+        error.value = null
+
+        try {
+            await questionsApi.deleteQuestion(questionId)
+            return true
+        } catch (e) {
+            error.value = e.message
+            return false
+        } finally {
+            loading.value = false
+        }
+    }
+
     async function deleteQuiz(id) {
         loading.value = true
         error.value = null
@@ -156,6 +185,20 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
+    async function fetchParticipationResult(participationId) {
+        loading.value = true
+        error.value = null
+
+        try {
+            return await participantsApi.getParticipationResult(participationId)
+        } catch (e) {
+            error.value = e.message
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
     return {
         quizzes,
         currentQuiz,
@@ -166,9 +209,12 @@ export const useQuizStore = defineStore("quiz", () => {
         fetchQuizForPlay,
         createQuiz,
         addQuestion,
+        updateQuestion,
+        deleteQuestion,
         deleteQuiz,
         submitParticipation,
         fetchQuizStats,
         fetchParticipationDetails,
+        fetchParticipationResult,
     }
 })

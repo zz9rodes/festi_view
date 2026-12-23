@@ -113,6 +113,14 @@
               Partager
             </router-link>
             <router-link
+              :to="`/dashboard/edit/${quiz.id}`"
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-surface-border bg-surface-raised text-ink-muted transition-colors duration-hover-fade hover:border-accent hover:text-accent"
+              title="Modifier les questions"
+              aria-label="Modifier les questions"
+            >
+              <span class="material-symbols-outlined text-xl">edit</span>
+            </router-link>
+            <router-link
               :to="`/dashboard/results/${quiz.id}`"
               class="flex h-12 w-12 shrink-0 items-center justify-center rounded border-b-4 border-accent-lip bg-accent text-on-accent transition-all duration-press hover:brightness-105 active:translate-y-0.5"
               title="Statistiques et classement"

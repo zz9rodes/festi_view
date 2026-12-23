@@ -89,7 +89,7 @@
             <p class="font-body text-label-sm text-ink-muted">
               <template v-if="quizDuration">
                 Les joueurs auront {{ quizDuration / 60 }} min pour répondre à toutes les questions.
-                Le quiz est envoyé automatiquement à la fin du temps.
+                Les réponses sont bloquées à la fin du temps.
               </template>
               <template v-else>
                 Aucune limite de temps : les joueurs répondent à leur rythme.

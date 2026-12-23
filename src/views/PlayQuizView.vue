@@ -29,17 +29,10 @@
             {{ timeLabel }}
           </span>
           <span
-            v-if="phase === 'playing' && gradedCount > 0"
+            v-if="phase === 'playing'"
             class="hidden rounded-full border border-surface-border bg-surface px-md py-xs font-body text-label-sm tabular-nums text-ink-muted sm:inline-flex"
           >
             {{ currentQuestionIndex + 1 }} / {{ quiz.questions.length }}
-          </span>
-          <span
-            v-if="phase === 'playing' && gradedCount > 0"
-            class="pill pill-accent tabular-nums"
-          >
-            <span class="material-symbols-outlined filled text-base">star</span>
-            {{ score }} pt{{ score > 1 ? "s" : "" }}
           </span>
         </div>
       </div>
@@ -104,6 +97,9 @@
             {{ quiz.questions?.length || 0 }} question{{ (quiz.questions?.length || 0) > 1 ? "s" : "" }}
             t'attendent. Bonne chance !
           </p>
+          <p class="font-body text-body-md text-ink-muted">
+            Tu ne sauras si tes réponses sont justes qu'à la fin du quiz.
+          </p>
           <p
             v-if="hasTimer"
             class="flex items-center justify-center gap-xs font-body text-body-md text-sky"
@@ -145,10 +141,7 @@
             <span class="font-body text-label-sm uppercase tracking-wide text-ink-muted">
               Question {{ currentQuestionIndex + 1 }} sur {{ quiz.questions.length }}
             </span>
-            <span v-if="gradedCount > 0" class="font-display text-title-md tabular-nums text-accent">
-              {{ score }} point{{ score > 1 ? "s" : "" }}
-            </span>
-            <span v-else class="pill pill-sky">
+            <span v-if="isPollQ" class="pill pill-sky">
               <span class="material-symbols-outlined filled text-base">how_to_vote</span>
               Sondage
             </span>
@@ -186,26 +179,10 @@
               </span>
               <span class="flex-1">{{ option.text }}</span>
               <span
-                v-if="selectedAnswer !== null && option.originalIndex === selectedAnswer && isPollQ"
-                class="material-symbols-outlined filled text-2xl text-sky"
+                v-if="selectedAnswer !== null && option.originalIndex === selectedAnswer"
+                class="material-symbols-outlined filled text-2xl"
+                :class="isPollQ ? 'text-sky' : 'text-accent'"
                 >check_circle</span
-              >
-              <span
-                v-else-if="
-                  selectedAnswer !== null &&
-                  option.originalIndex === currentQ.correct_option_index
-                "
-                class="material-symbols-outlined filled text-2xl text-mint"
-                >check_circle</span
-              >
-              <span
-                v-else-if="
-                  selectedAnswer !== null &&
-                  option.originalIndex === selectedAnswer &&
-                  option.originalIndex !== currentQ.correct_option_index
-                "
-                class="material-symbols-outlined filled text-2xl text-danger"
-                >cancel</span
               >
             </button>
           </div>
@@ -221,26 +198,24 @@
         </div>
 
         <!-- Feedback -->
+        <div
+          v-if="selectedAnswer !== null || timeExpired"
+          class="flex animate-pop-in flex-col items-center gap-md"
+        >
           <div
-            v-if="selectedAnswer !== null || timeExpired"
-            class="flex animate-pop-in flex-col items-center gap-md"
+            v-if="selectedAnswer !== null"
+            class="flex w-full items-center justify-center gap-sm rounded-lg border-2 px-lg py-md font-title text-title-md"
+            :class="
+              isPollQ
+                ? 'border-sky/50 bg-sky/10 text-sky'
+                : 'border-accent/50 bg-accent/10 text-accent'
+            "
           >
-            <div
-              v-if="selectedAnswer !== null"
-              class="flex w-full items-center justify-center gap-sm rounded-lg border-2 px-lg py-md font-title text-title-md"
-              :class="
-                isPollQ
-                  ? 'border-sky/50 bg-sky/10 text-sky'
-                  : isCorrect
-                    ? 'border-mint/50 bg-mint/10 text-mint'
-                    : 'border-danger/50 bg-danger/10 text-danger'
-              "
-            >
-              <span class="material-symbols-outlined filled text-xl">{{
-                isPollQ ? "how_to_vote" : isCorrect ? "celebration" : "sentiment_dissatisfied"
-              }}</span>
-              {{ feedback }}
-            </div>
+            <span class="material-symbols-outlined filled text-xl">{{
+              isPollQ ? "how_to_vote" : "check_circle"
+            }}</span>
+            {{ feedback }}
+          </div>
 
           <button
             type="button"
@@ -274,7 +249,6 @@ import { useRoute, useRouter } from "vue-router";
 import { Loader2 } from "lucide-vue-next";
 import { useQuizStore } from "@/stores/quiz";
 import EmptyState from "@/components/ui/EmptyState.vue";
-import confetti from "canvas-confetti";
 import { createIdempotencyKey } from "@/utils/idempotency";
 
 const route = useRoute();
@@ -290,7 +264,6 @@ const phase = ref("intro");
 const participantName = ref("");
 const currentQuestionIndex = ref(0);
 const selectedAnswer = ref(null);
-const score = ref(0);
 const answers = ref([]);
 const submitting = ref(false);
 const alreadyParticipated = ref(false);
@@ -299,6 +272,7 @@ const participationKey = ref(createIdempotencyKey());
 const remainingSeconds = ref(null);
 const timeExpired = ref(false);
 let timerId = null;
+let deadline = null;
 let startedAt = null;
 
 function getCookie(name) {
@@ -309,15 +283,6 @@ function getCookie(name) {
 function setCookie(name, value, days = 365) {
   const expires = new Date(Date.now() + days * 864e5).toUTCString();
   document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`;
-}
-
-const feedbackMessages = {
-  correct: ["Bravo ! 🎉", "Excellent ! ✨", "Parfait ! 🌟", "Super ! 🎯"],
-  wrong: ["Dommage ! 😅", "Pas tout à fait... 🤔", "Presque ! 💫"],
-};
-
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)];
 }
 
 const currentQ = computed(() => quiz.value?.questions?.[currentQuestionIndex.value] || {});
@@ -333,14 +298,8 @@ const timeLabel = computed(() => {
 const isPollQ = computed(() => {
   const q = currentQ.value;
   if (!q.id) return false;
-  return q.type === "poll" || q.correct_option_index === null || q.correct_option_index === undefined;
+  return q.type === "poll";
 });
-
-const gradedCount = computed(() =>
-  (quiz.value?.questions || []).filter(
-    (q) => q.type !== "poll" && q.correct_option_index !== null && q.correct_option_index !== undefined
-  ).length
-);
 
 const shuffledOptions = computed(() => {
   if (!currentQ.value.options) return [];
@@ -349,10 +308,6 @@ const shuffledOptions = computed(() => {
   if (currentQ.value.type === "true_false") return mapped;
   return mapped.sort(() => Math.random() - 0.5);
 });
-
-const isCorrect = computed(
-  () => !isPollQ.value && selectedAnswer.value === currentQ.value.correct_option_index
-);
 
 onMounted(async () => {
   const quizId = route.params.id;
@@ -384,56 +339,39 @@ function stopTimer() {
     clearInterval(timerId);
     timerId = null;
   }
+  document.removeEventListener("visibilitychange", tick);
+}
+
+function tick() {
+  if (deadline === null) return;
+  const remainingMs = deadline - Date.now();
+  if (remainingMs <= 0) {
+    remainingSeconds.value = 0;
+    timeExpired.value = true;
+    stopTimer();
+    return;
+  }
+  remainingSeconds.value = Math.ceil(remainingMs / 1000);
 }
 
 function startTimer() {
   if (!hasTimer.value) return;
   stopTimer();
+  deadline = Date.now() + quiz.value.time_limit_seconds * 1000;
   remainingSeconds.value = quiz.value.time_limit_seconds;
-  timerId = setInterval(() => {
-    remainingSeconds.value -= 1;
-    if (remainingSeconds.value <= 0) {
-      remainingSeconds.value = 0;
-      timeExpired.value = true;
-      stopTimer();
-    }
-  }, 1000);
+  timerId = setInterval(tick, 250);
+  document.addEventListener("visibilitychange", tick);
 }
 
 onBeforeUnmount(stopTimer);
 
 function selectAnswer(index) {
+  if (selectedAnswer.value !== null || timeExpired.value) return;
   selectedAnswer.value = index;
-
-  if (isPollQ.value) {
-    feedback.value = "Réponse enregistrée !";
-    answers.value.push({
-      question_id: currentQ.value.id,
-      selected_option_index: index,
-      correct: false,
-    });
-    return;
-  }
-
-  const correct = index === currentQ.value.correct_option_index;
-
-  if (correct) {
-    score.value++;
-    feedback.value = pickRandom(feedbackMessages.correct);
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-      colors: ["#C81E3A", "#FFB800", "#1FD18A", "#38BDF8"],
-    });
-  } else {
-    feedback.value = pickRandom(feedbackMessages.wrong);
-  }
-
+  feedback.value = isPollQ.value ? "Vote enregistré !" : "Réponse enregistrée !";
   answers.value.push({
     question_id: currentQ.value.id,
     selected_option_index: index,
-    correct,
   });
 }
 
@@ -441,17 +379,10 @@ function getOptionClass(index) {
   if (selectedAnswer.value === null) {
     return "cursor-pointer border-surface-border bg-surface-raised text-on-surface-raised hover:border-accent hover:brightness-110 active:translate-y-0.5";
   }
-  if (isPollQ.value) {
-    if (index === selectedAnswer.value) {
-      return "border-sky bg-sky/10 text-on-ground";
-    }
-    return "border-surface-border bg-ground text-ink-muted opacity-50";
-  }
-  if (index === currentQ.value.correct_option_index) {
-    return "border-mint bg-mint/10 text-on-ground";
-  }
   if (index === selectedAnswer.value) {
-    return "border-danger bg-danger/10 text-on-ground";
+    return isPollQ.value
+      ? "border-sky bg-sky/10 text-on-ground"
+      : "border-accent bg-accent/10 text-on-ground";
   }
   return "border-surface-border bg-ground text-ink-muted opacity-50";
 }
@@ -460,17 +391,10 @@ function getOptionLetterClass(index) {
   if (selectedAnswer.value === null) {
     return "border-surface-border bg-ground text-ink-muted";
   }
-  if (isPollQ.value) {
-    if (index === selectedAnswer.value) {
-      return "border-sky bg-sky text-on-sky";
-    }
-    return "border-surface-border bg-ground text-ink-muted";
-  }
-  if (index === currentQ.value.correct_option_index) {
-    return "border-mint-lip bg-mint text-on-mint";
-  }
   if (index === selectedAnswer.value) {
-    return "border-danger-lip bg-danger text-on-danger";
+    return isPollQ.value
+      ? "border-sky bg-sky text-on-sky"
+      : "border-accent-lip bg-accent text-on-accent";
   }
   return "border-surface-border bg-ground text-ink-muted";
 }
@@ -494,13 +418,12 @@ async function submitQuiz() {
       stopTimer();
       setCookie(`quiz_done_${quiz.value.id}`, "1");
       participationKey.value = createIdempotencyKey();
+      const participation = result.participation ?? result;
       router.push({
         path: `/quiz/${quiz.value.id}/results`,
         query: {
-          name: participantName.value,
-          score: score.value,
-          total: gradedCount.value,
-          expired: timeExpired.value ? "1" : undefined,
+          pid: participation.id,
+          expired: participation.time_expired ? "1" : undefined,
         },
       });
     }

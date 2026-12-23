@@ -89,6 +89,10 @@
             <span class="material-symbols-outlined text-lg">arrow_back</span>
             Retour
           </router-link>
+          <router-link :to="`/dashboard/edit/${quiz.id}`" class="btn btn-secondary">
+            <span class="material-symbols-outlined text-lg">edit</span>
+            Modifier les questions
+          </router-link>
           <router-link :to="`/dashboard/results/${quiz.id}`" class="btn btn-primary">
             <span class="material-symbols-outlined filled text-lg">leaderboard</span>
             Voir les résultats
