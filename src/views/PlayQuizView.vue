@@ -166,7 +166,7 @@
               v-for="(option, index) in shuffledOptions"
               :key="`${currentQuestionIndex}-${option.originalIndex}`"
               type="button"
-              :disabled="selectedAnswer !== null || timeExpired"
+              :disabled="timeExpired"
               class="flex w-full items-center gap-md rounded-lg border-2 px-md py-md text-left font-body text-body-lg transition-all duration-hover-fade"
               :class="getOptionClass(option.originalIndex)"
               @click="selectAnswer(option.originalIndex)"
@@ -216,6 +216,13 @@
             }}</span>
             {{ feedback }}
           </div>
+
+          <p
+            v-if="selectedAnswer !== null && !timeExpired"
+            class="font-body text-label-sm text-ink-muted"
+          >
+            Tu peux encore changer ton choix avant de continuer.
+          </p>
 
           <button
             type="button"
@@ -366,9 +373,12 @@ function startTimer() {
 onBeforeUnmount(stopTimer);
 
 function selectAnswer(index) {
-  if (selectedAnswer.value !== null || timeExpired.value) return;
+  if (timeExpired.value) return;
   selectedAnswer.value = index;
-  feedback.value = isPollQ.value ? "Vote enregistré !" : "Réponse enregistrée !";
+  feedback.value = isPollQ.value
+    ? "Vote sélectionné. Tu peux encore le modifier."
+    : "Réponse sélectionnée. Tu peux encore la modifier.";
+  answers.value = answers.value.filter((a) => a.question_id !== currentQ.value.id);
   answers.value.push({
     question_id: currentQ.value.id,
     selected_option_index: index,
@@ -376,21 +386,18 @@ function selectAnswer(index) {
 }
 
 function getOptionClass(index) {
-  if (selectedAnswer.value === null) {
-    return "cursor-pointer border-surface-border bg-surface-raised text-on-surface-raised hover:border-accent hover:brightness-110 active:translate-y-0.5";
-  }
   if (index === selectedAnswer.value) {
     return isPollQ.value
       ? "border-sky bg-sky/10 text-on-ground"
       : "border-accent bg-accent/10 text-on-ground";
   }
-  return "border-surface-border bg-ground text-ink-muted opacity-50";
+  if (timeExpired.value) {
+    return "border-surface-border bg-ground text-ink-muted opacity-50";
+  }
+  return "cursor-pointer border-surface-border bg-surface-raised text-on-surface-raised hover:border-accent hover:brightness-110 active:translate-y-0.5";
 }
 
 function getOptionLetterClass(index) {
-  if (selectedAnswer.value === null) {
-    return "border-surface-border bg-ground text-ink-muted";
-  }
   if (index === selectedAnswer.value) {
     return isPollQ.value
       ? "border-sky bg-sky text-on-sky"
