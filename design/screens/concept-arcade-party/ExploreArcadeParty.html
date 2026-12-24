@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiwiz — Explorer (Arcade Party)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ground: '#12132A',
+            surface: '#1B1D3D',
+            'surface-raised': '#242752',
+            'surface-border': '#32366E',
+            primary: '#C81E3A',
+            'primary-lip': '#8F1126',
+            'primary-soft': '#FF8DA1',
+            accent: '#FFB800',
+            'accent-lip': '#C78A00',
+            mint: '#1FD18A',
+            'mint-lip': '#149B65',
+            sky: '#38BDF8',
+            'ink-main': '#FFFFFF',
+            'ink-muted': '#B2B6DC',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            'tactile-primary': '0 4px 0 0 #C93636',
+            'tactile-accent': '0 4px 0 0 #C78A00',
+            'tactile-mint': '0 4px 0 0 #149B65',
+            'tactile-card': '0 6px 0 0 #0A0B1A',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-ground text-ink-main font-body antialiased selection:bg-primary selection:text-white">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top App Shell -->
+    <header class="sticky top-0 z-30 bg-ground/95 border-b border-surface-border">
+      <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-2xl bg-primary shadow-tactile-primary flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">forum</span>
+          </div>
+          <span class="font-display text-2xl font-bold tracking-tight text-white">Quiwiz</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-surface-border">
+          <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-raised text-white font-semibold text-sm">
+            <span class="material-symbols-outlined text-lg text-accent" style="font-variation-settings: 'FILL' 1;">explore</span>
+            <span>Explorer</span>
+          </a>
+          <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-xl text-ink-muted hover:text-white font-medium text-sm transition-colors">
+            <span class="material-symbols-outlined text-lg">grid_view</span>
+            <span>Mes Quiz</span>
+          </a>
+          <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-xl text-ink-muted hover:text-white font-medium text-sm transition-colors">
+            <span class="material-symbols-outlined text-lg">mail</span>
+            <span>Messages</span>
+            <span class="px-2 py-0.5 rounded-full bg-primary text-white text-xs font-bold tabular-nums">2</span>
+          </a>
+          <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-xl text-ink-muted hover:text-white font-medium text-sm transition-colors">
+            <span class="material-symbols-outlined text-lg">person</span>
+            <span>Profil</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button type="button" class="px-5 py-2.5 rounded-xl bg-accent text-ground font-display font-bold text-sm shadow-tactile-accent hover:brightness-105 active:translate-y-0.5 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">add_circle</span>
+            <span>Créer un quiz</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-10">
+      <!-- Featured Challenge Banner -->
+      <section class="rounded-3xl bg-surface border-2 border-surface-border shadow-tactile-card p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-accent/15 border border-accent/40 text-accent text-xs font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+            <span>Défi populaire de la semaine</span>
+          </div>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-white text-balance leading-tight">
+            Otaku Max quiz
+          </h1>
+          <p class="text-ink-muted text-base max-w-xl text-pretty">
+            28 questions pour prouver à tes amis qui maîtrise vraiment la culture anime et manga. Défie le classement actuel !
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button type="button" class="px-7 py-3.5 rounded-2xl bg-primary text-white font-display font-bold text-base shadow-tactile-primary hover:brightness-105 active:translate-y-0.5 transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span>Jouer maintenant</span>
+            </button>
+            <button type="button" class="px-5 py-3.5 rounded-2xl bg-surface-raised border border-surface-border text-white font-semibold text-sm hover:bg-surface-border/50 transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg text-accent" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+              <span>Voir le classement</span>
+            </button>
+            <span class="text-sm text-ink-muted flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">person</span>
+              <span>Par <strong class="text-white font-semibold">ZZ@Rodes</strong></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Mini Podium Preview -->
+        <div class="lg:col-span-5 bg-ground/70 rounded-2xl border border-surface-border p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-semibold text-sm text-white flex items-center gap-2">
+              <span class="material-symbols-outlined text-accent text-lg" style="font-variation-settings: 'FILL' 1;">leaderboard</span>
+              <span>Top 3 actuel</span>
+            </span>
+            <span class="text-xs text-ink-muted tabular-nums">5 participants · Moy. 62,8%</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-accent/15 border border-accent/40">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-accent text-ground font-display font-bold text-sm flex items-center justify-center tabular-nums">1</span>
+                <span class="font-semibold text-white text-sm">Ty</span>
+              </div>
+              <span class="font-display font-bold text-accent text-sm tabular-nums">22 / 28</span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-surface-raised border border-surface-border">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-ink-muted text-ground font-display font-bold text-sm flex items-center justify-center tabular-nums">2</span>
+                <span class="font-semibold text-white text-sm">MHD</span>
+              </div>
+              <span class="font-display font-bold text-white text-sm tabular-nums">20 / 28</span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-surface-raised/60 border border-surface-border">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-primary text-white font-display font-bold text-sm flex items-center justify-center tabular-nums">3</span>
+                <span class="font-semibold text-white text-sm">Manga</span>
+              </div>
+              <span class="font-display font-bold text-ink-muted text-sm tabular-nums">17 / 28</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Filter Bar -->
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-display text-2xl font-bold text-white">Quiz populaires</h2>
+          <p class="text-sm text-ink-muted">Choisis un thème, joue en 2 minutes et partage ton score.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="px-4 py-2 rounded-xl bg-white text-ground font-semibold text-sm">Tous</button>
+          <button type="button" class="px-4 py-2 rounded-xl bg-surface border border-surface-border text-ink-muted hover:text-white font-medium text-sm transition-colors">Anime & Manga</button>
+          <button type="button" class="px-4 py-2 rounded-xl bg-surface border border-surface-border text-ink-muted hover:text-white font-medium text-sm transition-colors">Sport</button>
+          <button type="button" class="px-4 py-2 rounded-xl bg-surface border border-surface-border text-ink-muted hover:text-white font-medium text-sm transition-colors">Tech & Dev</button>
+        </div>
+      </section>
+
+      <!-- Quiz Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <!-- Card 1 -->
+        <article class="rounded-3xl bg-surface border-2 border-surface-border shadow-tactile-card p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="px-3 py-1 rounded-full bg-primary/20 border border-primary/50 text-primary-soft text-xs font-bold">Anime & Manga</span>
+              <span class="text-xs font-medium text-ink-muted tabular-nums flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">help</span>
+                <span>28 questions</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-display text-2xl font-bold text-white">Otaku Max quiz</h3>
+              <p class="text-sm text-ink-muted">Par ZZ@Rodes · 5 joueurs ont déjà tenté leur chance</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" class="flex-1 py-3 px-5 rounded-xl bg-primary text-white font-display font-bold text-base shadow-tactile-primary hover:brightness-105 transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span>Jouer</span>
+            </button>
+            <button type="button" aria-label="Classement" class="w-12 h-12 rounded-xl bg-accent text-ground shadow-tactile-accent hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+            </button>
+            <button type="button" aria-label="Partager sur WhatsApp" class="w-12 h-12 rounded-xl bg-mint text-ground shadow-tactile-mint hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl">share</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="rounded-3xl bg-surface border-2 border-surface-border shadow-tactile-card p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="px-3 py-1 rounded-full bg-mint/15 border border-mint/40 text-mint text-xs font-bold">Sport</span>
+              <span class="text-xs font-medium text-ink-muted tabular-nums flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">help</span>
+                <span>18 questions</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-display text-2xl font-bold text-white">Football Quiz</h3>
+              <p class="text-sm text-ink-muted">Par ZZ@Rodes · 7 joueurs dans le classement</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" class="flex-1 py-3 px-5 rounded-xl bg-primary text-white font-display font-bold text-base shadow-tactile-primary hover:brightness-105 transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span>Jouer</span>
+            </button>
+            <button type="button" aria-label="Classement" class="w-12 h-12 rounded-xl bg-accent text-ground shadow-tactile-accent hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+            </button>
+            <button type="button" aria-label="Partager sur WhatsApp" class="w-12 h-12 rounded-xl bg-mint text-ground shadow-tactile-mint hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl">share</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="rounded-3xl bg-surface border-2 border-surface-border shadow-tactile-card p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="px-3 py-1 rounded-full bg-accent/15 border border-accent/40 text-accent text-xs font-bold">Anime & Manga</span>
+              <span class="text-xs font-medium text-ink-muted tabular-nums flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">help</span>
+                <span>17 questions</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-display text-2xl font-bold text-white">Naruto quiz</h3>
+              <p class="text-sm text-ink-muted">Par ZZ@Rodes · 8 joueurs dans le classement</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" class="flex-1 py-3 px-5 rounded-xl bg-primary text-white font-display font-bold text-base shadow-tactile-primary hover:brightness-105 transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span>Jouer</span>
+            </button>
+            <button type="button" aria-label="Classement" class="w-12 h-12 rounded-xl bg-accent text-ground shadow-tactile-accent hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+            </button>
+            <button type="button" aria-label="Partager sur WhatsApp" class="w-12 h-12 rounded-xl bg-mint text-ground shadow-tactile-mint hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl">share</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="rounded-3xl bg-surface border-2 border-surface-border shadow-tactile-card p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="px-3 py-1 rounded-full bg-sky/15 border border-sky/40 text-sky text-xs font-bold">Tech & Dev</span>
+              <span class="text-xs font-medium text-ink-muted tabular-nums flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">help</span>
+                <span>9 questions</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-display text-2xl font-bold text-white">Question from Devs</h3>
+              <p class="text-sm text-ink-muted">Par ZZ@Rodes · 3 joueurs dans le classement</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" class="flex-1 py-3 px-5 rounded-xl bg-primary text-white font-display font-bold text-base shadow-tactile-primary hover:brightness-105 transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span>Jouer</span>
+            </button>
+            <button type="button" aria-label="Classement" class="w-12 h-12 rounded-xl bg-accent text-ground shadow-tactile-accent hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+            </button>
+            <button type="button" aria-label="Partager sur WhatsApp" class="w-12 h-12 rounded-xl bg-mint text-ground shadow-tactile-mint hover:brightness-105 transition-all flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl">share</span>
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

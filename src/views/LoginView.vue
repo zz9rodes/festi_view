@@ -1,22 +1,24 @@
 <template>
-  <div class="min-h-screen">
-    <FestiveHeader />
-    
-    <main class="max-w-md mx-auto px-4 py-16">
-      <div class="card">
-        <div class="text-center mb-8">
-          <div class="text-4xl mb-4">🔐</div>
-          <h1 class="text-2xl font-bold text-foreground">Connexion</h1>
-          <p class="text-muted-foreground mt-2">
-            Accédez à votre espace quiz festif
+  <div class="flex min-h-screen flex-col">
+    <AuthHeader />
+
+    <main class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-lg py-2xl">
+      <div class="card flex flex-col gap-lg">
+        <div class="flex flex-col items-center gap-sm text-center">
+          <div
+            class="flex h-14 w-14 items-center justify-center rounded-lg border border-primary/40 bg-primary/20 text-primary-soft"
+          >
+            <span class="material-symbols-outlined filled text-3xl">login</span>
+          </div>
+          <h1 class="font-display text-headline-lg text-on-surface">Connexion</h1>
+          <p class="font-body text-body-md text-ink-muted">
+            Accède à ton espace quiz et à tes messages secrets
           </p>
         </div>
 
-        <form @submit.prevent="handleSubmit" class="space-y-4">
-          <div>
-            <label for="email" class="block text-sm font-medium text-foreground mb-2">
-              Email
-            </label>
+        <form class="flex flex-col gap-md" @submit.prevent="handleSubmit">
+          <div class="flex flex-col gap-xs">
+            <label for="email" class="field-label">Email</label>
             <input
               id="email"
               v-model="email"
@@ -24,13 +26,12 @@
               required
               class="input"
               placeholder="votre@email.com"
+              autocomplete="email"
             />
           </div>
 
-          <div>
-            <label for="password" class="block text-sm font-medium text-foreground mb-2">
-              Mot de passe
-            </label>
+          <div class="flex flex-col gap-xs">
+            <label for="password" class="field-label">Mot de passe</label>
             <input
               id="password"
               v-model="password"
@@ -38,27 +39,29 @@
               required
               class="input"
               placeholder="••••••••"
+              autocomplete="current-password"
             />
           </div>
 
-          <div v-if="authStore.error" class="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
-            <p class="text-sm text-destructive">{{ authStore.error }}</p>
+          <div
+            v-if="authStore.error"
+            class="flex items-start gap-sm rounded-lg border-2 border-danger/40 bg-danger/10 px-md py-sm"
+          >
+            <span class="material-symbols-outlined text-lg text-danger">error</span>
+            <p class="font-body text-body-md text-danger">{{ authStore.error }}</p>
           </div>
 
-          <button 
-            type="submit" 
-            :disabled="authStore.loading"
-            class="btn btn-primary w-full py-3 inline-flex justify-center items-center"
-          >
-            <Loader2 v-if="authStore.loading" class="w-4 h-4 mr-2 animate-spin" />
-            {{ authStore.loading ? 'Connexion...' : 'Se connecter' }}
+          <button type="submit" :disabled="submitting" class="btn btn-primary w-full">
+            <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
+            <span v-else class="material-symbols-outlined text-lg">login</span>
+            {{ submitting ? "Connexion..." : "Se connecter" }}
           </button>
         </form>
 
-        <p class="text-center text-muted-foreground mt-6">
+        <p class="text-center font-body text-body-md text-ink-muted">
           Pas encore de compte ?
-          <router-link to="/signup" class="text-primary hover:underline">
-            Inscrivez-vous
+          <router-link to="/signup" class="font-semibold text-accent hover:underline">
+            Inscris-toi
           </router-link>
         </p>
       </div>
@@ -67,22 +70,29 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { Loader2 } from 'lucide-vue-next'
-import FestiveHeader from '@/components/FestiveHeader.vue'
-import { useAuthStore } from '@/stores/auth'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { Loader2 } from "lucide-vue-next";
+import AuthHeader from "@/components/layout/AuthHeader.vue";
+import { useAuthStore } from "@/stores/auth";
 
-const authStore = useAuthStore()
-const router = useRouter()
+const authStore = useAuthStore();
+const router = useRouter();
 
-const email = ref('')
-const password = ref('')
+const email = ref("");
+const password = ref("");
+const submitting = ref(false);
 
 async function handleSubmit() {
-  const success = await authStore.login(email.value, password.value)
-  if (success) {
-    router.push('/dashboard')
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    const success = await authStore.login(email.value, password.value);
+    if (success) {
+      router.push("/dashboard");
+    }
+  } finally {
+    submitting.value = false;
   }
 }
 </script>

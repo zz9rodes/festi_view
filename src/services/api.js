@@ -4,16 +4,17 @@ const API_BASE_URL = import.meta.env.VITE_API_URL
 import { toast } from "vue3-toastify"
 
 // Helper function for API calls
-async function apiCall(endpoint, options = {}) {
+async function apiCall(endpoint, { idempotencyKey, ...options } = {}) {
   const token = localStorage.getItem("auth_token")
 
   const config = {
+    ...options,
     headers: {
       "Content-Type": "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
+      ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }),
       ...options.headers,
     },
-    ...options,
   }
 
   try {
@@ -23,7 +24,7 @@ async function apiCall(endpoint, options = {}) {
     if (!response.ok || data.error === true) {
       const errorMessage = data.message || "Request Failed"
       toast.error(errorMessage, {
-        theme: "light",
+        theme: "dark",
         position: "top-right",
       })
       throw new Error(errorMessage)
@@ -34,7 +35,7 @@ async function apiCall(endpoint, options = {}) {
     // Si ce n'est pas une erreur que nous avons déjà levée (avec le toast déjà affiché)
     if (error.message === "Failed to fetch") {
       toast.error("Erreur de connexion serveur", {
-        theme: "light",
+        theme: "dark",
         position: "top-right",
       })
     }
@@ -82,10 +83,11 @@ export const quizApi = {
   getQuizWithQuestions: (id) => apiCall(`/quizzes/${id}/play`),
 
   // Create a new quiz
-  createQuiz: (data) =>
+  createQuiz: (data, idempotencyKey) =>
     apiCall("/quizzes", {
       method: "POST",
       body: JSON.stringify(data),
+      idempotencyKey,
     }),
 
   // Update a quiz
@@ -108,10 +110,11 @@ export const quizApi = {
 // Questions API
 export const questionsApi = {
   // Add a question to a quiz
-  addQuestion: (quizId, data) =>
+  addQuestion: (quizId, data, idempotencyKey) =>
     apiCall(`/quizzes/${quizId}/questions`, {
       method: "POST",
       body: JSON.stringify(data),
+      idempotencyKey,
     }),
 
   // Update a question
@@ -128,10 +131,11 @@ export const questionsApi = {
 // Participants API
 export const participantsApi = {
   // Submit quiz participation
-  submitParticipation: (quizId, data) =>
+  submitParticipation: (quizId, data, idempotencyKey) =>
     apiCall(`/quizzes/${quizId}/participate`, {
       method: "POST",
       body: JSON.stringify(data),
+      idempotencyKey,
     }),
 
   // Get participation result
@@ -147,10 +151,11 @@ export const participantsApi = {
 // Messages API
 export const messagesApi = {
   // Send an anonymous message (PUBLIC)
-  sendMessage: (publicKey, content) =>
+  sendMessage: (publicKey, content, idempotencyKey) =>
     apiCall(`/users/${publicKey}/messages`, {
       method: "POST",
       body: JSON.stringify({ content }),
+      idempotencyKey,
     }),
 
   // List received messages (PROTECTED)

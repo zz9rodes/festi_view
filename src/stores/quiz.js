@@ -54,12 +54,15 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
-    async function createQuiz(title) {
+    async function createQuiz(title, timeLimitSeconds, idempotencyKey) {
         loading.value = true
         error.value = null
 
         try {
-            const response = await quizApi.createQuiz({ title })
+            const response = await quizApi.createQuiz(
+                { title, time_limit_seconds: timeLimitSeconds ?? null },
+                idempotencyKey
+            )
             return response.quiz
         } catch (e) {
             error.value = e.message
@@ -69,16 +72,45 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
-    async function addQuestion(quizId, questionData) {
+    async function addQuestion(quizId, questionData, idempotencyKey) {
         loading.value = true
         error.value = null
 
         try {
-            const response = await questionsApi.addQuestion(quizId, questionData)
+            const response = await questionsApi.addQuestion(quizId, questionData, idempotencyKey)
             return response.question
         } catch (e) {
             error.value = e.message
             return null
+        } finally {
+            loading.value = false
+        }
+    }
+
+    async function updateQuestion(questionId, questionData) {
+        loading.value = true
+        error.value = null
+
+        try {
+            return await questionsApi.updateQuestion(questionId, questionData)
+        } catch (e) {
+            error.value = e.message
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
+    async function deleteQuestion(questionId) {
+        loading.value = true
+        error.value = null
+
+        try {
+            await questionsApi.deleteQuestion(questionId)
+            return true
+        } catch (e) {
+            error.value = e.message
+            return false
         } finally {
             loading.value = false
         }
@@ -100,15 +132,20 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
-    async function submitParticipation(quizId, participantName, answers) {
+    async function submitParticipation(quizId, participantName, answers, durationSeconds, idempotencyKey) {
         loading.value = true
         error.value = null
 
         try {
-            const response = await participantsApi.submitParticipation(quizId, {
-                participant_name: participantName,
-                answers,
-            })
+            const response = await participantsApi.submitParticipation(
+                quizId,
+                {
+                    participant_name: participantName,
+                    answers,
+                    duration_seconds: durationSeconds ?? null,
+                },
+                idempotencyKey
+            )
             return response
         } catch (e) {
             error.value = e.message
@@ -148,6 +185,20 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
+    async function fetchParticipationResult(participationId) {
+        loading.value = true
+        error.value = null
+
+        try {
+            return await participantsApi.getParticipationResult(participationId)
+        } catch (e) {
+            error.value = e.message
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
     return {
         quizzes,
         currentQuiz,
@@ -158,9 +209,12 @@ export const useQuizStore = defineStore("quiz", () => {
         fetchQuizForPlay,
         createQuiz,
         addQuestion,
+        updateQuestion,
+        deleteQuestion,
         deleteQuiz,
         submitParticipation,
         fetchQuizStats,
         fetchParticipationDetails,
+        fetchParticipationResult,
     }
 })

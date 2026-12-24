@@ -2,63 +2,154 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@layer base {
+  html {
+    color-scheme: dark;
+  }
 
-body {
-  font-family: "Inter", system-ui, sans-serif;
-  background-color: #1a1a1a;
-  color: #f5f5f5;
-  min-height: 100vh;
-}
+  * {
+    box-sizing: border-box;
+  }
 
-/* Festive decorations */
-.snowflake {
-  position: fixed;
-  top: -10px;
-  color: rgba(255, 255, 255, 0.3);
-  font-size: 1.5rem;
-  animation: fall linear infinite;
-  pointer-events: none;
-  z-index: 1;
-}
+  body {
+    @apply bg-ground text-on-ground font-body antialiased;
+    min-height: 100vh;
+  }
 
-@keyframes fall {
-  to {
-    transform: translateY(100vh) rotate(360deg);
+  ::selection {
+    @apply bg-accent text-on-accent;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: #ffb800;
+  }
+
+  /* Material Symbols */
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+    vertical-align: middle;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+
+  .material-symbols-outlined.filled {
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
   }
 }
 
-/* Button styles */
-.btn {
-  @apply px-4 py-2 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+@layer components {
+  /* Buttons — tactile arcade style */
+  .btn {
+    @apply inline-flex items-center justify-center gap-sm px-lg py-md rounded font-label text-label-lg leading-none transition-all duration-press disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 select-none;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-on-primary border-b-4 border-primary-lip hover:brightness-110 active:translate-y-0.5;
+  }
+
+  .btn-accent {
+    @apply bg-accent text-on-accent border-b-4 border-accent-lip hover:brightness-105 active:translate-y-0.5;
+  }
+
+  .btn-mint {
+    @apply bg-mint text-on-mint border-b-4 border-mint-lip hover:brightness-105 active:translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply bg-surface-raised text-on-surface-raised border border-surface-border hover:bg-surface-border active:translate-y-0.5;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-ink-muted hover:text-on-ground hover:bg-surface-raised;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-on-danger border-b-4 border-danger-lip hover:brightness-110 active:translate-y-0.5;
+  }
+
+  .btn-icon {
+    @apply w-12 h-12 p-0 shrink-0;
+  }
+
+  .btn-sm {
+    @apply px-md py-sm text-label-sm;
+  }
+
+  .btn-lg {
+    @apply px-xl py-md text-body-lg;
+  }
+
+  /* Inputs */
+  .input {
+    @apply w-full rounded bg-ground border-2 border-surface-border px-md py-sm font-body text-body-md text-on-ground placeholder:text-ink-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-hover-fade;
+  }
+
+  .field-label {
+    @apply block font-body text-label-sm text-on-surface;
+  }
+
+  /* Cards */
+  .card {
+    @apply rounded-xl bg-surface border-2 border-surface-border p-lg;
+  }
+
+  .card-raised {
+    @apply rounded-xl bg-surface-raised border-2 border-surface-border p-lg;
+  }
+
+  /* Pills / badges */
+  .pill {
+    @apply inline-flex items-center gap-xs px-md py-xs rounded-full font-body text-label-sm;
+  }
+
+  .pill-neutral {
+    @apply bg-surface-raised border border-surface-border text-ink-muted;
+  }
+
+  .pill-accent {
+    @apply bg-accent/15 border border-accent/40 text-accent;
+  }
+
+  .pill-mint {
+    @apply bg-mint/15 border border-mint/40 text-mint;
+  }
+
+  .pill-sky {
+    @apply bg-sky/15 border border-sky/40 text-sky;
+  }
+
+  .pill-primary {
+    @apply bg-primary/20 border border-primary/50 text-primary-soft;
+  }
+
+  /* Navigation */
+  .nav-item {
+    @apply flex items-center gap-sm px-md py-sm rounded text-ink-muted hover:text-on-ground font-body text-body-md transition-colors duration-hover-fade;
+  }
+
+  .nav-item-active {
+    @apply flex items-center gap-sm px-md py-sm rounded bg-surface-raised text-on-surface-raised font-label text-label-lg;
+  }
 }
 
-.btn-primary {
-  @apply bg-primary text-primary-foreground hover:bg-primary/90;
-}
-
-.btn-secondary {
-  @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
-}
-
-.btn-ghost {
-  @apply bg-transparent hover:bg-muted;
-}
-
-.btn-destructive {
-  @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
-}
-
-/* Input styles */
-.input {
-  @apply w-full px-4 py-2 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring;
-}
-
-/* Card styles */
-.card {
-  @apply bg-card border border-border rounded-xl p-6;
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

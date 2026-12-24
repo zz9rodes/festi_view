@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — Quiwiz Arcade Party</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-ground text-on-ground font-body p-xl max-w-5xl mx-auto">
+
+  <header class="mb-xl">
+    <h1 class="font-headline text-headline-lg text-on-ground mb-sm">Button</h1>
+    <p class="text-body-md text-ink-muted">
+      Boutons tactiles d'arcade avec bordure inférieure solide pour les actions principales, secondaires et iconographiques.
+    </p>
+  </header>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">primary</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Utilisé pour l'action principale d'un écran ou d'une carte (ex. « Jouer », « Enregistrer »).
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: button-primary -->
+      <button
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg border-b-4 border-primary-lip hover:brightness-110 active:translate-y-0.5 transition-transform duration-press flex items-center justify-center gap-sm"
+      >
+        <span data-design-text-token="label-lg">Jouer</span>
+      </button>
+
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="px-lg py-md rounded bg-surface-raised text-on-surface-raised font-label text-label-lg border border-surface-border hover:bg-surface-border transition-colors duration-hover-fade flex items-center justify-center gap-sm"
+      >
+        <span data-design-text-token="label-lg">Retour</span>
+      </button>
+
+      <!-- COMPONENT: button-accent -->
+      <button
+        data-component-id="button-accent"
+        data-component-type="button"
+        data-component-variant="accent"
+        type="button"
+        class="px-lg py-md rounded bg-accent text-on-accent font-label text-label-lg border-b-4 border-accent-lip hover:brightness-105 active:translate-y-0.5 transition-transform duration-press flex items-center justify-center gap-sm"
+      >
+        <span data-design-text-token="label-lg">Créer un quiz</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">icon</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Bouton carré compact pour les actions rapides (classement, partage, suppression).
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Voir le classement"
+        class="w-12 h-12 rounded bg-accent text-on-accent border-b-4 border-accent-lip hover:brightness-105 active:translate-y-0.5 transition-transform duration-press flex items-center justify-center"
+      >
+        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-xl">
+    <h2 class="font-headline text-headline-md text-on-ground mb-sm">with-icon</h2>
+    <p class="text-body-md text-ink-muted mb-md">
+      Bouton combinant une icône expressive et un libellé court.
+    </p>
+    <div class="flex flex-wrap items-center gap-md">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="px-lg py-md rounded bg-mint text-on-mint font-label text-label-lg border-b-4 border-mint-lip hover:brightness-105 active:translate-y-0.5 transition-transform duration-press flex items-center justify-center gap-sm"
+      >
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">share</span>
+        <span data-design-text-token="label-lg">Partager</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

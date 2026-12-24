@@ -21,12 +21,12 @@ export const useMessagesStore = defineStore("messages", () => {
         }
     }
 
-    async function sendMessage(publicKey, content) {
+    async function sendMessage(publicKey, content, idempotencyKey) {
         loading.value = true
         error.value = null
 
         try {
-            await messagesApi.sendMessage(publicKey, content)
+            await messagesApi.sendMessage(publicKey, content, idempotencyKey)
             return true
         } catch (e) {
             error.value = e.message

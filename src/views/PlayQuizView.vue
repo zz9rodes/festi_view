@@ -1,240 +1,448 @@
 <template>
-  <div class="min-h-screen bg-background">
-    <div class="max-w-2xl mx-auto px-4 py-8">
-      <div v-if="loading" class="text-center py-12">
-        <Loader2 class="w-8 h-8 animate-spin mx-auto text-primary" />
-        <p class="text-muted-foreground mt-2">Chargement du quiz...</p>
-      </div>
-
-      <div v-else-if="error" class="card text-center">
-        <div class="text-6xl mb-4">😕</div>
-        <h1 class="text-2xl font-bold text-foreground mb-2">Quiz introuvable</h1>
-        <p class="text-muted-foreground">Ce quiz n'existe pas ou a été supprimé.</p>
-      </div>
-
-      <!-- Already participated screen -->
-      <div v-else-if="alreadyParticipated" class="card text-center">
-        <div class="text-6xl mb-4">🚫</div>
-        <h1 class="text-2xl font-bold text-foreground mb-2">Vous avez deja participe</h1>
-        <p class="text-muted-foreground mb-6">
-          Vous avez deja repondu a ce quiz 
-        </p>
-        <router-link to="/" class="btn btn-primary">
-          Retour a l'accueil
+  <div class="flex min-h-screen flex-col">
+    <!-- Play header -->
+    <header class="sticky top-0 z-30 border-b border-surface-border bg-ground/95 backdrop-blur">
+      <div class="mx-auto flex h-16 max-w-3xl items-center justify-between gap-sm px-lg">
+        <router-link
+          to="/"
+          class="flex shrink-0 items-center gap-xs rounded px-sm py-sm font-body text-body-md text-ink-muted transition-colors duration-hover-fade hover:text-on-ground"
+        >
+          <span class="material-symbols-outlined text-xl">close</span>
+          <span class="hidden sm:inline">Quitter</span>
         </router-link>
-      </div>
 
-      <!-- Intro screen -->
-      <div v-else-if="phase === 'intro'" class="card text-center">
-        <div class="text-6xl mb-4">🎄</div>
-        <h1 class="text-2xl font-bold text-foreground mb-2">{{ quiz.title }}</h1>
-        <p class="text-muted-foreground mb-6">
-          {{ quiz.questions?.length || 0 }} questions vous attendent !
-        </p>
+        <span class="truncate font-display text-title-md text-on-ground">
+          {{ quiz?.title || "Quiz" }}
+        </span>
 
-        <form @submit.prevent="startQuiz" class="space-y-4">
-          <div>
-            <label for="name" class="block text-sm font-medium text-foreground mb-2">
-              Votre prénom
-            </label>
-            <input
-              id="name"
-              v-model="participantName"
-              type="text"
-              required
-              class="input text-center"
-              placeholder="Entrez votre prénom"
-            />
-          </div>
-          <button type="submit" :disabled="!participantName.trim()" class="btn btn-primary w-full py-3">
-            Commencer le quiz
-          </button>
-        </form>
-      </div>
-
-      <!-- Question screen -->
-      <div v-else-if="phase === 'playing'" class="card">
-        <div class="flex items-center justify-between mb-6">
-          <span class="text-sm text-muted-foreground">
-            Question {{ currentQuestionIndex + 1 }} / {{ quiz.questions.length }}
-          </span>
-          <span class="text-sm font-medium text-primary">
-            {{ score }} point(s)
-          </span>
-        </div>
-
-        <div class="w-full bg-muted rounded-full h-2 mb-6">
-          <div 
-            class="bg-primary h-2 rounded-full transition-all duration-300"
-            :style="{ width: `${((currentQuestionIndex + 1) / quiz.questions.length) * 100}%` }"
-          ></div>
-        </div>
-
-        <!-- {{currentQ}} -->
-
-        <h2 class="text-xl font-semibold text-foreground mb-6">
-          {{ currentQ.question_text }}
-        </h2>
-        
-        <!-- {{option}} -->
-        <!-- {{currentQ}} -->
-        <div class="space-y-3">
-          <button
-            v-for="(option, index) in shuffledOptions"
-            :key="index"
-            @click="selectAnswer(option.originalIndex)"
-            :disabled="selectedAnswer !== null"
-            :class="[
-              'w-full p-4 rounded-lg text-left transition-all',
-              getOptionClass(option.originalIndex)
-            ]"
+        <div class="flex shrink-0 items-center gap-sm">
+          <span
+            v-if="phase === 'playing' && hasTimer"
+            class="pill tabular-nums"
+            :class="
+              remainingSeconds <= 10
+                ? 'border border-danger/40 bg-danger/15 text-danger'
+                : 'pill-sky'
+            "
           >
-            {{ option.text }}
-          </button>
-        </div>
-
-        <div v-if="selectedAnswer !== null" class="mt-6 text-center">
-          <p :class="isCorrect ? 'text-accent' : 'text-destructive'" class="font-medium mb-4">
-            {{ isCorrect ? feedbackMessages.correct : feedbackMessages.wrong }}
-          </p>
-          <button @click="nextQuestion" :disabled="submitting" class="btn btn-primary inline-flex items-center gap-2">
-            <Loader2 v-if="submitting" class="w-4 h-4 animate-spin" />
-            {{ submitting ? 'Envoi en cours...' : (currentQuestionIndex < quiz.questions.length - 1 ? 'Question suivante' : 'Voir les résultats') }}
-          </button>
+            <span class="material-symbols-outlined text-base">timer</span>
+            {{ timeLabel }}
+          </span>
+          <span
+            v-if="phase === 'playing'"
+            class="hidden rounded-full border border-surface-border bg-surface px-md py-xs font-body text-label-sm tabular-nums text-ink-muted sm:inline-flex"
+          >
+            {{ currentQuestionIndex + 1 }} / {{ quiz.questions.length }}
+          </span>
         </div>
       </div>
-    </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-lg py-xl">
+      <!-- Loading -->
+      <div v-if="loading" class="flex flex-1 flex-col items-center justify-center gap-sm py-2xl text-center">
+        <Loader2 class="h-8 w-8 animate-spin text-accent" />
+        <p class="font-body text-body-md text-ink-muted">Chargement du quiz...</p>
+      </div>
+
+      <!-- Error -->
+      <div v-else-if="error" class="mx-auto w-full max-w-lg">
+        <EmptyState
+          icon="search_off"
+          title="Quiz introuvable"
+          text="Ce quiz n'existe pas ou a été supprimé."
+          tone="primary"
+        >
+          <router-link to="/" class="btn btn-primary">
+            <span class="material-symbols-outlined text-lg">home</span>
+            Retour à l'accueil
+          </router-link>
+        </EmptyState>
+      </div>
+
+      <!-- Already participated -->
+      <div v-else-if="alreadyParticipated" class="mx-auto w-full max-w-lg">
+        <EmptyState
+          icon="block"
+          title="Vous avez déjà participé"
+          text="Tu as déjà répondu à ce quiz. Découvre le classement pour voir ta position !"
+        >
+          <router-link :to="`/quiz/${route.params.id}/podium`" class="btn btn-accent">
+            <span class="material-symbols-outlined filled text-lg">leaderboard</span>
+            Voir le podium
+          </router-link>
+          <router-link to="/" class="btn btn-secondary">
+            <span class="material-symbols-outlined text-lg">home</span>
+            Accueil
+          </router-link>
+        </EmptyState>
+      </div>
+
+      <!-- Intro -->
+      <section v-else-if="phase === 'intro'" class="mx-auto flex w-full max-w-xl flex-col gap-lg">
+        <div class="card flex flex-col items-center gap-md text-center">
+          <img
+            src="/images/mascots/quiwiz_mascot.jpg"
+            alt="Mascotte Quiwiz"
+            class="h-28 w-28 animate-float rounded-xl border-2 border-surface-border object-cover"
+          />
+          <span class="pill pill-accent">
+            <span class="material-symbols-outlined filled text-base">bolt</span>
+            Prêt à jouer ?
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-on-ground md:text-display-lg">
+            {{ quiz.title }}
+          </h1>
+          <p class="font-body text-body-lg text-ink-muted">
+            {{ quiz.questions?.length || 0 }} question{{ (quiz.questions?.length || 0) > 1 ? "s" : "" }}
+            t'attendent. Bonne chance !
+          </p>
+          <p class="font-body text-body-md text-ink-muted">
+            Tu ne sauras si tes réponses sont justes qu'à la fin du quiz.
+          </p>
+          <p
+            v-if="hasTimer"
+            class="flex items-center justify-center gap-xs font-body text-body-md text-sky"
+          >
+            <span class="material-symbols-outlined text-base">timer</span>
+            Durée : {{ quiz.time_limit_seconds / 60 }} min — les réponses sont bloquées quand le temps est écoulé.
+          </p>
+
+          <form class="mt-sm flex w-full max-w-sm flex-col gap-md" @submit.prevent="startQuiz">
+            <div class="flex flex-col gap-xs">
+              <label for="name" class="field-label text-center">Ton prénom</label>
+              <input
+                id="name"
+                v-model="participantName"
+                type="text"
+                required
+                class="input text-center text-body-lg"
+                placeholder="Entre ton prénom"
+                autocomplete="given-name"
+              />
+            </div>
+            <button
+              type="submit"
+              :disabled="!participantName.trim()"
+              class="btn btn-primary w-full"
+            >
+              <span class="material-symbols-outlined filled text-lg">play_arrow</span>
+              Commencer le quiz
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Playing -->
+      <section v-else-if="phase === 'playing'" class="flex w-full flex-col gap-lg">
+        <!-- Progress -->
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-body text-label-sm uppercase tracking-wide text-ink-muted">
+              Question {{ currentQuestionIndex + 1 }} sur {{ quiz.questions.length }}
+            </span>
+            <span v-if="isPollQ" class="pill pill-sky">
+              <span class="material-symbols-outlined filled text-base">how_to_vote</span>
+              Sondage
+            </span>
+          </div>
+          <div class="h-3 w-full overflow-hidden rounded-full border border-surface-border bg-surface">
+            <div
+              class="h-full rounded-full bg-accent transition-all duration-300"
+              :style="{
+                width: `${((currentQuestionIndex + 1) / quiz.questions.length) * 100}%`,
+              }"
+            ></div>
+          </div>
+        </div>
+
+        <div class="card flex flex-col gap-lg">
+          <h2 class="font-headline text-headline-lg text-on-surface">
+            {{ currentQ.question_text }}
+          </h2>
+
+          <div class="flex flex-col gap-sm">
+            <button
+              v-for="(option, index) in shuffledOptions"
+              :key="`${currentQuestionIndex}-${option.originalIndex}`"
+              type="button"
+              :disabled="selectedAnswer !== null || timeExpired"
+              class="flex w-full items-center gap-md rounded-lg border-2 px-md py-md text-left font-body text-body-lg transition-all duration-hover-fade"
+              :class="getOptionClass(option.originalIndex)"
+              @click="selectAnswer(option.originalIndex)"
+            >
+              <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-display text-title-md transition-colors duration-hover-fade"
+                :class="getOptionLetterClass(option.originalIndex)"
+              >
+                {{ optionLetters[index] || String.fromCharCode(65 + index) }}
+              </span>
+              <span class="flex-1">{{ option.text }}</span>
+              <span
+                v-if="selectedAnswer !== null && option.originalIndex === selectedAnswer"
+                class="material-symbols-outlined filled text-2xl"
+                :class="isPollQ ? 'text-sky' : 'text-accent'"
+                >check_circle</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <!-- Temps écoulé -->
+        <div
+          v-if="timeExpired"
+          class="flex animate-pop-in items-center justify-center gap-sm rounded-lg border-2 border-danger/50 bg-danger/10 px-lg py-md text-center font-title text-title-md text-danger"
+        >
+          <span class="material-symbols-outlined filled text-xl">timer_off</span>
+          Temps écoulé ! Tu ne peux plus répondre, tes réponses sont conservées.
+        </div>
+
+        <!-- Feedback -->
+        <div
+          v-if="selectedAnswer !== null || timeExpired"
+          class="flex animate-pop-in flex-col items-center gap-md"
+        >
+          <div
+            v-if="selectedAnswer !== null"
+            class="flex w-full items-center justify-center gap-sm rounded-lg border-2 px-lg py-md font-title text-title-md"
+            :class="
+              isPollQ
+                ? 'border-sky/50 bg-sky/10 text-sky'
+                : 'border-accent/50 bg-accent/10 text-accent'
+            "
+          >
+            <span class="material-symbols-outlined filled text-xl">{{
+              isPollQ ? "how_to_vote" : "check_circle"
+            }}</span>
+            {{ feedback }}
+          </div>
+
+          <button
+            type="button"
+            :disabled="submitting"
+            class="btn btn-primary w-full sm:w-auto"
+            @click="nextQuestion"
+          >
+            <Loader2 v-if="submitting" class="h-4 w-4 animate-spin" />
+            <span v-else class="material-symbols-outlined text-lg">{{
+              timeExpired || currentQuestionIndex >= quiz.questions.length - 1
+                ? "leaderboard"
+                : "arrow_forward"
+            }}</span>
+            {{
+              submitting
+                ? "Envoi en cours..."
+                : timeExpired || currentQuestionIndex >= quiz.questions.length - 1
+                  ? "Voir les résultats"
+                  : "Question suivante"
+            }}
+          </button>
+        </div>
+      </section>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { Loader2 } from 'lucide-vue-next'
-import { useQuizStore } from '@/stores/quiz'
-import confetti from 'canvas-confetti'
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { Loader2 } from "lucide-vue-next";
+import { useQuizStore } from "@/stores/quiz";
+import EmptyState from "@/components/ui/EmptyState.vue";
+import { createIdempotencyKey } from "@/utils/idempotency";
 
-const route = useRoute()
-const router = useRouter()
-const quizStore = useQuizStore()
+const route = useRoute();
+const router = useRouter();
+const quizStore = useQuizStore();
 
-const quiz = ref(null)
-const loading = ref(true)
-const error = ref(false)
-const phase = ref('intro')
-const participantName = ref('')
-const currentQuestionIndex = ref(0)
-const selectedAnswer = ref(null)
-const score = ref(0)
-const answers = ref([])
-const submitting = ref(false)
-const alreadyParticipated = ref(false)
+const optionLetters = ["A", "B", "C", "D"];
+
+const quiz = ref(null);
+const loading = ref(true);
+const error = ref(false);
+const phase = ref("intro");
+const participantName = ref("");
+const currentQuestionIndex = ref(0);
+const selectedAnswer = ref(null);
+const answers = ref([]);
+const submitting = ref(false);
+const alreadyParticipated = ref(false);
+const feedback = ref("");
+const participationKey = ref(createIdempotencyKey());
+const remainingSeconds = ref(null);
+const timeExpired = ref(false);
+let timerId = null;
+let deadline = null;
+let startedAt = null;
 
 function getCookie(name) {
-  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
-  return match ? match[2] : null
+  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+  return match ? match[2] : null;
 }
 
 function setCookie(name, value, days = 365) {
-  const expires = new Date(Date.now() + days * 864e5).toUTCString()
-  document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
-const feedbackMessages = {
-  correct: ['Bravo ! 🎉', 'Excellent ! ✨', 'Parfait ! 🌟', 'Super ! 🎄'],
-  wrong: ['Dommage ! 😅', 'Pas tout à fait... 🤔', 'Presque ! 💫']
-}
+const currentQ = computed(() => quiz.value?.questions?.[currentQuestionIndex.value] || {});
 
-const currentQ = computed(() => quiz.value?.questions?.[currentQuestionIndex.value] || {})
+const hasTimer = computed(() => (quiz.value?.time_limit_seconds || 0) > 0);
+
+const timeLabel = computed(() => {
+  const seconds = Math.max(remainingSeconds.value ?? 0, 0);
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+});
+
+const isPollQ = computed(() => {
+  const q = currentQ.value;
+  if (!q.id) return false;
+  return q.type === "poll";
+});
 
 const shuffledOptions = computed(() => {
-  if (!currentQ.value.options) return []
-  return currentQ.value.options
-    .map((text, originalIndex) => ({ text, originalIndex }))
-    .sort(() => Math.random() - 0.5)
-})
-
-const isCorrect = computed(() => selectedAnswer.value === currentQ.value.correct_option_index)
+  if (!currentQ.value.options) return [];
+  const mapped = currentQ.value.options.map((text, originalIndex) => ({ text, originalIndex }));
+  // Keep natural order for Vrai/Faux
+  if (currentQ.value.type === "true_false") return mapped;
+  return mapped.sort(() => Math.random() - 0.5);
+});
 
 onMounted(async () => {
-  const quizId = route.params.id
+  const quizId = route.params.id;
   if (getCookie(`quiz_done_${quizId}`)) {
-    alreadyParticipated.value = true
-    loading.value = false
-    return
+    alreadyParticipated.value = true;
+    loading.value = false;
+    return;
   }
   try {
-    quiz.value = await quizStore.fetchQuizForPlay(quizId)
-    if (!quiz.value) error.value = true
+    quiz.value = await quizStore.fetchQuizForPlay(quizId);
+    if (!quiz.value) error.value = true;
   } catch {
-    error.value = true
+    error.value = true;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-})
+});
 
 function startQuiz() {
-  phase.value = 'playing'
+  participationKey.value = createIdempotencyKey();
+  timeExpired.value = false;
+  startedAt = Date.now();
+  phase.value = "playing";
+  startTimer();
 }
 
-function selectAnswer(index) {
-  selectedAnswer.value = index
-  const correct = index === currentQ.value.correct_option_index
-
-console.log("my index ",index)
-  console.log("Conrrect Index : ",currentQ.value.correct_option_index)
-  
-  if (correct) {
-    console.log("is Corect : ",correct)
-    score.value++
-    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
+function stopTimer() {
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
   }
+  document.removeEventListener("visibilitychange", tick);
+}
 
-  console.log("score : ",score)
-  
+function tick() {
+  if (deadline === null) return;
+  const remainingMs = deadline - Date.now();
+  if (remainingMs <= 0) {
+    remainingSeconds.value = 0;
+    timeExpired.value = true;
+    stopTimer();
+    return;
+  }
+  remainingSeconds.value = Math.ceil(remainingMs / 1000);
+}
+
+function startTimer() {
+  if (!hasTimer.value) return;
+  stopTimer();
+  deadline = Date.now() + quiz.value.time_limit_seconds * 1000;
+  remainingSeconds.value = quiz.value.time_limit_seconds;
+  timerId = setInterval(tick, 250);
+  document.addEventListener("visibilitychange", tick);
+}
+
+onBeforeUnmount(stopTimer);
+
+function selectAnswer(index) {
+  if (selectedAnswer.value !== null || timeExpired.value) return;
+  selectedAnswer.value = index;
+  feedback.value = isPollQ.value ? "Vote enregistré !" : "Réponse enregistrée !";
   answers.value.push({
     question_id: currentQ.value.id,
     selected_option_index: index,
-    correct
-  })
+  });
 }
 
 function getOptionClass(index) {
   if (selectedAnswer.value === null) {
-    return 'bg-muted hover:bg-muted/80 text-foreground'
-  }
-  if (index === currentQ.value.correct_option_index) {
-    return 'bg-accent/20 border-2 border-accent text-foreground'
+    return "cursor-pointer border-surface-border bg-surface-raised text-on-surface-raised hover:border-accent hover:brightness-110 active:translate-y-0.5";
   }
   if (index === selectedAnswer.value) {
-    return 'bg-destructive/20 border-2 border-destructive text-foreground'
+    return isPollQ.value
+      ? "border-sky bg-sky/10 text-on-ground"
+      : "border-accent bg-accent/10 text-on-ground";
   }
-  return 'bg-muted text-muted-foreground opacity-50'
+  return "border-surface-border bg-ground text-ink-muted opacity-50";
+}
+
+function getOptionLetterClass(index) {
+  if (selectedAnswer.value === null) {
+    return "border-surface-border bg-ground text-ink-muted";
+  }
+  if (index === selectedAnswer.value) {
+    return isPollQ.value
+      ? "border-sky bg-sky text-on-sky"
+      : "border-accent-lip bg-accent text-on-accent";
+  }
+  return "border-surface-border bg-ground text-ink-muted";
+}
+
+async function submitQuiz() {
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    const elapsed = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+    const durationSeconds = timeExpired.value
+      ? quiz.value.time_limit_seconds
+      : elapsed;
+    const result = await quizStore.submitParticipation(
+      quiz.value.id,
+      participantName.value,
+      answers.value,
+      durationSeconds,
+      participationKey.value
+    );
+    if (result) {
+      stopTimer();
+      setCookie(`quiz_done_${quiz.value.id}`, "1");
+      participationKey.value = createIdempotencyKey();
+      const participation = result.participation ?? result;
+      router.push({
+        path: `/quiz/${quiz.value.id}/results`,
+        query: {
+          pid: participation.id,
+          expired: participation.time_expired ? "1" : undefined,
+        },
+      });
+    }
+  } finally {
+    submitting.value = false;
+  }
 }
 
 async function nextQuestion() {
+  if (timeExpired.value) {
+    await submitQuiz();
+    return;
+  }
   if (currentQuestionIndex.value < quiz.value.questions.length - 1) {
-    currentQuestionIndex.value++
-    selectedAnswer.value = null
+    currentQuestionIndex.value++;
+    selectedAnswer.value = null;
+    feedback.value = "";
   } else {
-    // Submit and go to results
-    submitting.value = true
-    try {
-      const result = await quizStore.submitParticipation(quiz.value.id, participantName.value, answers.value)
-      if (result) {
-        setCookie(`quiz_done_${quiz.value.id}`, '1')
-        router.push({
-          path: `/quiz/${quiz.value.id}/results`,
-          query: {
-            name: participantName.value,
-            score: score.value,
-            total: quiz.value.questions.length
-          }
-        })
-      }
-    } finally {
-      submitting.value = false
-    }
+    await submitQuiz();
   }
 }
 </script>

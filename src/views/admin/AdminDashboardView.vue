@@ -1,123 +1,135 @@
 <template>
-  <div class="min-h-screen">
-    <FestiveHeader />
-    
-    <main class="max-w-6xl mx-auto px-4 py-8">
-      <div class="flex items-center gap-3 mb-8">
-        <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-          <Shield class="w-6 h-6 text-primary" />
+  <div class="flex min-h-screen flex-col">
+    <AppHeader />
+
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-xl px-lg py-xl pb-28 md:pb-8">
+      <!-- Header -->
+      <section class="flex items-center gap-md">
+        <div
+          class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-primary/40 bg-primary/20 text-primary-soft"
+        >
+          <span class="material-symbols-outlined filled text-3xl">shield</span>
         </div>
-        <div>
-          <h1 class="text-3xl font-bold text-foreground">Administration</h1>
-          <p class="text-muted-foreground">Tableau de bord admin</p>
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-display text-display-lg-mobile text-on-ground md:text-display-lg">
+            Administration
+          </h1>
+          <p class="font-body text-body-lg text-ink-muted">
+            Vue d'ensemble de la plateforme Quiwiz
+          </p>
         </div>
+      </section>
+
+      <!-- Loading -->
+      <div
+        v-if="loading"
+        class="flex flex-col items-center justify-center gap-sm py-2xl text-center"
+      >
+        <Loader2 class="h-8 w-8 animate-spin text-accent" />
+        <p class="font-body text-body-md text-ink-muted">Chargement des statistiques...</p>
       </div>
 
-      <!-- Stats Cards -->
-      <div v-if="loading" class="text-center py-12">
-        <Loader2 class="w-8 h-8 animate-spin mx-auto text-primary" />
-      </div>
+      <template v-else>
+        <!-- Stats -->
+        <section class="grid grid-cols-1 gap-lg md:grid-cols-3">
+          <StatCard icon="groups" label="Utilisateurs" :value="stats.users" tone="sky" />
+          <StatCard icon="quiz" label="Quiz créés" :value="stats.quizzes" tone="accent" />
+          <StatCard
+            icon="emoji_events"
+            label="Participations"
+            :value="stats.participations"
+            tone="mint"
+          />
+        </section>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="card hover:border-primary/50 transition-colors">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
-              <Users class="w-6 h-6 text-blue-500" />
-            </div>
-            <div>
-              <p class="text-3xl font-bold text-foreground">{{ stats.users }}</p>
-              <p class="text-sm text-muted-foreground">Utilisateurs</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card hover:border-primary/50 transition-colors">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
-              <ClipboardList class="w-6 h-6 text-green-500" />
-            </div>
-            <div>
-              <p class="text-3xl font-bold text-foreground">{{ stats.quizzes }}</p>
-              <p class="text-sm text-muted-foreground">Quiz créés</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card hover:border-primary/50 transition-colors">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center">
-              <Trophy class="w-6 h-6 text-purple-500" />
-            </div>
-            <div>
-              <p class="text-3xl font-bold text-foreground">{{ stats.participations }}</p>
-              <p class="text-sm text-muted-foreground">Participations</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Links -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <router-link to="/admin/users" class="card hover:border-primary/50 transition-colors group">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4">
-              <Users class="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors" />
-              <div>
-                <h3 class="text-lg font-semibold text-foreground">Gérer les utilisateurs</h3>
-                <p class="text-sm text-muted-foreground">Voir tous les comptes et leurs activités</p>
+        <!-- Quick links -->
+        <section class="grid grid-cols-1 gap-lg md:grid-cols-2">
+          <router-link
+            to="/admin/users"
+            class="card group flex items-center justify-between gap-md transition-colors duration-hover-fade hover:border-accent/60"
+          >
+            <div class="flex min-w-0 items-center gap-md">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-surface-raised text-sky"
+              >
+                <span class="material-symbols-outlined text-2xl">groups</span>
+              </div>
+              <div class="flex min-w-0 flex-col gap-xs">
+                <h2 class="font-headline text-headline-md text-on-surface">
+                  Gérer les utilisateurs
+                </h2>
+                <p class="font-body text-body-md text-ink-muted">
+                  Voir tous les comptes et leurs activités
+                </p>
               </div>
             </div>
-            <ChevronRight class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-        </router-link>
+            <span
+              class="material-symbols-outlined shrink-0 text-ink-muted transition-colors duration-hover-fade group-hover:text-accent"
+              >chevron_right</span
+            >
+          </router-link>
 
-        <router-link to="/admin/quizzes" class="card hover:border-primary/50 transition-colors group">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4">
-              <ClipboardList class="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors" />
-              <div>
-                <h3 class="text-lg font-semibold text-foreground">Voir tous les quiz</h3>
-                <p class="text-sm text-muted-foreground">Consulter les quiz créés par les utilisateurs</p>
+          <router-link
+            to="/admin/quizzes"
+            class="card group flex items-center justify-between gap-md transition-colors duration-hover-fade hover:border-accent/60"
+          >
+            <div class="flex min-w-0 items-center gap-md">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-surface-raised text-accent"
+              >
+                <span class="material-symbols-outlined text-2xl">quiz</span>
+              </div>
+              <div class="flex min-w-0 flex-col gap-xs">
+                <h2 class="font-headline text-headline-md text-on-surface">
+                  Voir tous les quiz
+                </h2>
+                <p class="font-body text-body-md text-ink-muted">
+                  Consulter les quiz créés par les utilisateurs
+                </p>
               </div>
             </div>
-            <ChevronRight class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-        </router-link>
-      </div>
+            <span
+              class="material-symbols-outlined shrink-0 text-ink-muted transition-colors duration-hover-fade group-hover:text-accent"
+              >chevron_right</span
+            >
+          </router-link>
+        </section>
+      </template>
     </main>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { Shield, Users, ClipboardList, Trophy, ChevronRight, Loader2 } from 'lucide-vue-next'
-import FestiveHeader from '@/components/FestiveHeader.vue'
-import { adminApi } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { Loader2 } from "lucide-vue-next";
+import AppHeader from "@/components/layout/AppHeader.vue";
+import StatCard from "@/components/ui/StatCard.vue";
+import { adminApi } from "@/services/api";
 
-const loading = ref(true)
+const loading = ref(true);
 const stats = ref({
   users: 0,
   quizzes: 0,
-  participations: 0
-})
+  participations: 0,
+});
 
 onMounted(async () => {
   try {
     const [usersRes, quizzesRes, participationsRes] = await Promise.all([
       adminApi.getUsers(),
       adminApi.getQuizzes(),
-      adminApi.getParticipations()
-    ])
-    
+      adminApi.getParticipations(),
+    ]);
+
     stats.value = {
       users: usersRes.users?.length || 0,
       quizzes: quizzesRes.quizzes?.length || 0,
-      participations: participationsRes.participations?.length || 0
-    }
-  } catch (e) {
-    console.error('Failed to load admin stats:', e)
+      participations: participationsRes.participations?.length || 0,
+    };
+  } catch {
+    // Keep default stats when the admin endpoints are unavailable
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-})
+});
 </script>

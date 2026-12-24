@@ -1,24 +1,16 @@
 <template>
-  <div class="min-h-screen bg-background text-foreground">
-    <!-- Snowflakes decoration -->
-    <div class="snowflakes" aria-hidden="true">
-      <span
-        v-for="i in 10"
-        :key="i"
-        class="snowflake"
-        :style="{
-          left: `${Math.random() * 100}%`,
-          animationDuration: `${Math.random() * 3 + 2}s`,
-          animationDelay: `${Math.random() * 2}s`,
-        }"
-      >
-        ❄
-      </span>
+  <div class="relative min-h-screen overflow-x-hidden bg-ground text-on-ground font-body antialiased">
+    <!-- Ambient arcade glow -->
+    <div class="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
+      <div class="absolute -top-40 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl"></div>
+      <div class="absolute top-1/3 -right-32 h-96 w-96 rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-mint/10 blur-3xl"></div>
     </div>
-    
-    <router-view />
+
+    <div class="relative z-10">
+      <router-view />
+    </div>
   </div>
 </template>
 
-<script setup>
-</script>
+<script setup></script>
