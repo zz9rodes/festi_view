@@ -34,7 +34,7 @@ async function apiCall(endpoint, { idempotencyKey, ...options } = {}) {
   } catch (error) {
     // Si ce n'est pas une erreur que nous avons déjà levée (avec le toast déjà affiché)
     if (error.message === "Failed to fetch") {
-      toast.error("Erreur de connexion serveur", {
+      toast.error("Erreur de reseaux", {
         theme: "dark",
         position: "top-right",
       })
@@ -88,6 +88,13 @@ export const quizApi = {
       method: "POST",
       body: JSON.stringify(data),
       idempotencyKey,
+    }),
+
+  // Import a quiz from AI-generated JSON
+  importQuiz: (data) =>
+    apiCall("/quizzes/import", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 
   // Update a quiz
