@@ -33,6 +33,11 @@
             </div>
           </div>
 
+          <router-link to="/dashboard/import" class="btn btn-secondary shrink-0">
+            <span class="material-symbols-outlined text-lg">auto_awesome</span>
+            Importer avec IA
+          </router-link>
+
           <router-link to="/dashboard/create" class="btn btn-accent shrink-0">
             <span class="material-symbols-outlined text-lg">add_circle</span>
             Créer un quiz

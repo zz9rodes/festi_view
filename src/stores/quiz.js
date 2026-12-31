@@ -72,6 +72,21 @@ export const useQuizStore = defineStore("quiz", () => {
         }
     }
 
+    async function importQuiz(payload) {
+        loading.value = true
+        error.value = null
+
+        try {
+            const response = await quizApi.importQuiz(payload)
+            return response.quiz
+        } catch (e) {
+            error.value = e.message
+            return null
+        } finally {
+            loading.value = false
+        }
+    }
+
     async function addQuestion(quizId, questionData, idempotencyKey) {
         loading.value = true
         error.value = null
@@ -208,6 +223,7 @@ export const useQuizStore = defineStore("quiz", () => {
         fetchQuiz,
         fetchQuizForPlay,
         createQuiz,
+        importQuiz,
         addQuestion,
         updateQuestion,
         deleteQuestion,
